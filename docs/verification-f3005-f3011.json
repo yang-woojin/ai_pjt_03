@@ -1,0 +1,4778 @@
+{
+  "checked_at": "2026-11-19T14:25:50.785974+09:00",
+  "live_llm": true,
+  "checks": [
+    {
+      "name": "LangGraph 그래프",
+      "status": "PASS",
+      "evidence": "---\nconfig:\n  flowchart:\n    curve: linear\n---\ngraph TD;\n\t__start__([<p>__start__</p>]):::first\n\tanalyze(analyze)\n\tplan(plan)\n\texecute(execute)\n\tjudge(judge)\n\trespond(respond)\n\t__end__([<p>__end__</p>]):::last\n\t__start__ --> analyze;\n\tanalyze -.-> plan;\n\tanalyze -.-> respond;\n\texecute --> judge;\n\tjudge -.-> plan;\n\tjudge -.-> respond;\n\tplan --> execute;\n\trespond --> __end__;\n\tclassDef default fill:#f2f0ff,line-height:1.2\n\tclassDef first fill-opacity:0\n\tclassDef last fill:#bfb6fc\n"
+    },
+    {
+      "name": "명시 시각 원문 유지·중복 제약 정리",
+      "status": "PASS",
+      "evidence": {
+        "intent": "plan",
+        "basis": {
+          "viewing_date": "2026-11-20",
+          "preferred_time": "15:00"
+        },
+        "preferences": {
+          "region": "강남",
+          "genres": [],
+          "movie_title": null,
+          "budget_krw": null
+        },
+        "constraints": {
+          "earliest_start": "15:00",
+          "finish_by": "15:01",
+          "max_budget_krw": null,
+          "other_conditions": [
+            "휠체어 좌석 필요"
+          ]
+        },
+        "clarification_questions": [],
+        "reason": "검증 요청"
+      }
+    },
+    {
+      "name": "결과 전달·시간 계산·역산·응답 근거·제외 사유",
+      "status": "PASS",
+      "evidence": {
+        "status": "satisfied",
+        "message": "입력한 제약을 충족하는 영화 후보 1편을 찾았습니다.",
+        "recommendations": [
+          {
+            "movie_code": "1",
+            "title": "짧은 영화",
+            "status": "satisfied",
+            "runtime_minutes": 98,
+            "calculated_start": "2026-11-20T15:00:00",
+            "calculated_finish": "2026-11-20T16:38:00",
+            "latest_start": "2026-11-20T17:22:00",
+            "time_fits": true,
+            "reasons": [
+              "입력한 시작 기준과 종료 상한 사이에 러닝타임이 들어갑니다."
+            ],
+            "unresolved_constraints": [],
+            "evidence_ids": [
+              "attempt-0-call-0",
+              "attempt-0-call-1"
+            ],
+            "genres": [],
+            "age_rating": null
+          }
+        ],
+        "excluded": [
+          {
+            "movie_code": "2",
+            "title": "긴 영화",
+            "status": "unsatisfied",
+            "runtime_minutes": 241,
+            "calculated_start": "2026-11-20T15:00:00",
+            "calculated_finish": "2026-11-20T19:01:00",
+            "latest_start": "2026-11-20T14:59:00",
+            "time_fits": false,
+            "reasons": [
+              "시작 기준 시각에 러닝타임을 더하면 종료 상한을 초과합니다."
+            ],
+            "unresolved_constraints": [],
+            "evidence_ids": [
+              "attempt-0-call-0",
+              "attempt-0-call-2"
+            ],
+            "genres": [],
+            "age_rating": null
+          }
+        ],
+        "pending": [],
+        "theaters": [
+          {
+            "name": "검증 영화관",
+            "address": "검증 주소",
+            "url": "https://place.map.kakao.com/1"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "attempt-0-call-0",
+            "tool": "get_box_office",
+            "arguments": {
+              "target_date": "2026-11-20"
+            },
+            "result": {
+              "ok": true,
+              "data": {
+                "requested_date": "2026-11-20",
+                "queried_date": "2026-11-18",
+                "movies": [
+                  {
+                    "movie_code": "1",
+                    "title": "짧은 영화"
+                  },
+                  {
+                    "movie_code": "2",
+                    "title": "긴 영화"
+                  }
+                ]
+              }
+            },
+            "reused": false
+          },
+          {
+            "id": "attempt-0-call-1",
+            "tool": "get_movie_details",
+            "arguments": {
+              "movie_code": "1"
+            },
+            "result": {
+              "ok": true,
+              "data": {
+                "movie_code": "1",
+                "title": "짧은 영화",
+                "runtime_minutes": 98,
+                "genres": [],
+                "age_rating": null
+              }
+            },
+            "reused": false
+          },
+          {
+            "id": "attempt-0-call-2",
+            "tool": "get_movie_details",
+            "arguments": {
+              "movie_code": "2"
+            },
+            "result": {
+              "ok": true,
+              "data": {
+                "movie_code": "2",
+                "title": "긴 영화",
+                "runtime_minutes": 241,
+                "genres": [],
+                "age_rating": null
+              }
+            },
+            "reused": false
+          },
+          {
+            "id": "attempt-0-call-3",
+            "tool": "search_theaters",
+            "arguments": {
+              "region": "강남"
+            },
+            "result": {
+              "ok": true,
+              "data": {
+                "theaters": [
+                  {
+                    "name": "검증 영화관",
+                    "address": "검증 주소",
+                    "url": "https://place.map.kakao.com/1"
+                  }
+                ]
+              }
+            },
+            "reused": false
+          }
+        ],
+        "clarification_questions": [],
+        "notices": [
+          "필요 시간은 KOBIS 러닝타임만 사용한다. 광고·이동 시간은 포함하지 않는다. 종료 상한과 같은 시각에 끝나는 경우 충족으로 계산한다. 계산 시각은 사용자 입력에 따른 기준이며 실제 상영 일정은 별도 확인이 필요하다.",
+          "영화 후보·상세정보 출처는 영화진흥위원회 KOBIS 통합전산망 오픈 API이며, 영화관 위치 출처는 카카오 로컬 API입니다.",
+          "영화관 정보는 위치 안내입니다. 추천 영화의 해당 영화관 상영 여부와 실제 시간표를 확인해 주세요."
+        ],
+        "replan_count": 0
+      }
+    },
+    {
+      "name": "Tool 일부 실패 후 나머지 진행",
+      "status": "PASS",
+      "evidence": {
+        "status": "partial",
+        "calls": [
+          "get_box_office",
+          "get_movie_details",
+          "get_movie_details",
+          "search_theaters"
+        ],
+        "failed_candidate": {
+          "movie_code": "1",
+          "title": "짧은 영화",
+          "status": "unknown",
+          "runtime_minutes": null,
+          "calculated_start": null,
+          "calculated_finish": null,
+          "latest_start": null,
+          "time_fits": null,
+          "reasons": [
+            "영화 상세정보를 확인하지 못했습니다 (NO_RUNTIME)."
+          ],
+          "unresolved_constraints": []
+        }
+      }
+    },
+    {
+      "name": "재계획·캐시 재사용·상한 종료",
+      "status": "PASS",
+      "evidence": {
+        "status": "limit_reached",
+        "reason": "재계획 상한에 도달했습니다. 시간 제약 조정을 검토해 주세요.",
+        "query_dates": [
+          "2026-11-18",
+          "2026-11-17",
+          "2026-11-16"
+        ],
+        "detail_api_calls": 2,
+        "theater_api_calls": 1,
+        "attempts": 3,
+        "trace": [
+          "analyze",
+          "plan",
+          "execute",
+          "judge",
+          "plan",
+          "execute",
+          "judge",
+          "plan",
+          "execute",
+          "judge",
+          "respond"
+        ]
+      }
+    },
+    {
+      "name": "Tool 필요·불필요 계획 구분",
+      "status": "PASS",
+      "evidence": {
+        "normal_tasks": [
+          "get_box_office",
+          "get_movie_details",
+          "search_theaters"
+        ],
+        "other_tasks": []
+      }
+    },
+    {
+      "name": "Memory 저장·분리",
+      "status": "PASS",
+      "evidence": "재시작 후 지속성, 세션 분리, 오래된 요청의 덮어쓰기 방지 확인"
+    },
+    {
+      "name": "실제 LLM 조건 추출·후속 조건 변경",
+      "status": "PASS",
+      "evidence": {
+        "initial": {
+          "intent": "plan",
+          "basis": {
+            "viewing_date": "2026-11-21",
+            "preferred_time": "15:00"
+          },
+          "preferences": {
+            "region": "강남",
+            "genres": [],
+            "movie_title": null,
+            "budget_krw": null
+          },
+          "constraints": {
+            "earliest_start": "15:00",
+            "finish_by": "19:00",
+            "max_budget_krw": null,
+            "other_conditions": []
+          },
+          "clarification_questions": [],
+          "reason": "지정한 날짜와 시간대(오후 3시 이후~7시 전) 및 지역(강남) 조건으로 영화 추천을 요청했으므로 계획 의도에 해당합니다."
+        },
+        "followup": {
+          "intent": "plan",
+          "basis": {
+            "viewing_date": "2026-11-21",
+            "preferred_time": "15:00"
+          },
+          "preferences": {
+            "region": "홍대",
+            "genres": [],
+            "movie_title": null,
+            "budget_krw": null
+          },
+          "constraints": {
+            "earliest_start": "15:00",
+            "finish_by": "19:00",
+            "max_budget_krw": null,
+            "other_conditions": []
+          },
+          "clarification_questions": [],
+          "reason": "이전과 동일하게 2026-11-21 오후 3시 이후~7시 전 조건을 유지하고, 지역 선호만 강남에서 홍대로 변경해 영화 추천(계획)을 요청했기 때문입니다."
+        },
+        "trace": [
+          "analyze",
+          "plan",
+          "execute",
+          "judge",
+          "respond"
+        ],
+        "response": {
+          "status": "satisfied",
+          "message": "입력한 제약을 충족하는 영화 후보 10편을 찾았습니다.",
+          "recommendations": [
+            {
+              "movie_code": "20247221",
+              "title": "폭설",
+              "status": "satisfied",
+              "runtime_minutes": 88,
+              "calculated_start": "2026-11-21T15:00:00",
+              "calculated_finish": "2026-11-21T16:28:00",
+              "latest_start": "2026-11-21T17:32:00",
+              "time_fits": true,
+              "reasons": [
+                "입력한 시작 기준과 종료 상한 사이에 러닝타임이 들어갑니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-0-call-0",
+                "attempt-0-call-1"
+              ],
+              "genres": [
+                "미스터리",
+                "드라마"
+              ],
+              "age_rating": "15세이상관람가"
+            },
+            {
+              "movie_code": "20268264",
+              "title": "임영웅ㅣ아임 히어로 더 스타디움 2",
+              "status": "satisfied",
+              "runtime_minutes": 144,
+              "calculated_start": "2026-11-21T15:00:00",
+              "calculated_finish": "2026-11-21T17:24:00",
+              "latest_start": "2026-11-21T16:36:00",
+              "time_fits": true,
+              "reasons": [
+                "입력한 시작 기준과 종료 상한 사이에 러닝타임이 들어갑니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-0-call-0",
+                "attempt-0-call-2"
+              ],
+              "genres": [
+                "공연"
+              ],
+              "age_rating": "전체관람가"
+            },
+            {
+              "movie_code": "20267121",
+              "title": "헝거게임 50번째 추첨의 날",
+              "status": "satisfied",
+              "runtime_minutes": 158,
+              "calculated_start": "2026-11-21T15:00:00",
+              "calculated_finish": "2026-11-21T17:38:00",
+              "latest_start": "2026-11-21T16:22:00",
+              "time_fits": true,
+              "reasons": [
+                "입력한 시작 기준과 종료 상한 사이에 러닝타임이 들어갑니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-0-call-0",
+                "attempt-0-call-3"
+              ],
+              "genres": [
+                "액션",
+                "스릴러",
+                "어드벤처"
+              ],
+              "age_rating": "15세이상관람가"
+            },
+            {
+              "movie_code": "20264957",
+              "title": "폴2: 데드포인트",
+              "status": "satisfied",
+              "runtime_minutes": 98,
+              "calculated_start": "2026-11-21T15:00:00",
+              "calculated_finish": "2026-11-21T16:38:00",
+              "latest_start": "2026-11-21T17:22:00",
+              "time_fits": true,
+              "reasons": [
+                "입력한 시작 기준과 종료 상한 사이에 러닝타임이 들어갑니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-0-call-0",
+                "attempt-0-call-4"
+              ],
+              "genres": [
+                "스릴러",
+                "액션"
+              ],
+              "age_rating": "15세이상관람가"
+            },
+            {
+              "movie_code": "20261807",
+              "title": "극장판 치이카와: 인어 섬의 비밀",
+              "status": "satisfied",
+              "runtime_minutes": 98,
+              "calculated_start": "2026-11-21T15:00:00",
+              "calculated_finish": "2026-11-21T16:38:00",
+              "latest_start": "2026-11-21T17:22:00",
+              "time_fits": true,
+              "reasons": [
+                "입력한 시작 기준과 종료 상한 사이에 러닝타임이 들어갑니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-0-call-0",
+                "attempt-0-call-5"
+              ],
+              "genres": [
+                "애니메이션"
+              ],
+              "age_rating": "전체관람가"
+            },
+            {
+              "movie_code": "20167904",
+              "title": "라라랜드",
+              "status": "satisfied",
+              "runtime_minutes": 127,
+              "calculated_start": "2026-11-21T15:00:00",
+              "calculated_finish": "2026-11-21T17:07:00",
+              "latest_start": "2026-11-21T16:53:00",
+              "time_fits": true,
+              "reasons": [
+                "입력한 시작 기준과 종료 상한 사이에 러닝타임이 들어갑니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-0-call-0",
+                "attempt-0-call-6"
+              ],
+              "genres": [
+                "드라마",
+                "뮤지컬",
+                "멜로/로맨스"
+              ],
+              "age_rating": "12세이상관람가"
+            },
+            {
+              "movie_code": "20259894",
+              "title": "최종면접",
+              "status": "satisfied",
+              "runtime_minutes": 107,
+              "calculated_start": "2026-11-21T15:00:00",
+              "calculated_finish": "2026-11-21T16:47:00",
+              "latest_start": "2026-11-21T17:13:00",
+              "time_fits": true,
+              "reasons": [
+                "입력한 시작 기준과 종료 상한 사이에 러닝타임이 들어갑니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-0-call-0",
+                "attempt-0-call-7"
+              ],
+              "genres": [
+                "미스터리"
+              ],
+              "age_rating": "15세이상관람가"
+            },
+            {
+              "movie_code": "20265321",
+              "title": "아름다운 초저녁달",
+              "status": "satisfied",
+              "runtime_minutes": 118,
+              "calculated_start": "2026-11-21T15:00:00",
+              "calculated_finish": "2026-11-21T16:58:00",
+              "latest_start": "2026-11-21T17:02:00",
+              "time_fits": true,
+              "reasons": [
+                "입력한 시작 기준과 종료 상한 사이에 러닝타임이 들어갑니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-0-call-0",
+                "attempt-0-call-8"
+              ],
+              "genres": [
+                "멜로/로맨스"
+              ],
+              "age_rating": "12세이상관람가"
+            },
+            {
+              "movie_code": "20267697",
+              "title": "명탐정 코난: 30호 살인 사건",
+              "status": "satisfied",
+              "runtime_minutes": 93,
+              "calculated_start": "2026-11-21T15:00:00",
+              "calculated_finish": "2026-11-21T16:33:00",
+              "latest_start": "2026-11-21T17:27:00",
+              "time_fits": true,
+              "reasons": [
+                "입력한 시작 기준과 종료 상한 사이에 러닝타임이 들어갑니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-0-call-0",
+                "attempt-0-call-9"
+              ],
+              "genres": [
+                "애니메이션",
+                "액션",
+                "미스터리"
+              ],
+              "age_rating": "12세이상관람가"
+            },
+            {
+              "movie_code": "20267412",
+              "title": "극장판 마법소녀 마도카☆마기카〈발푸르기스의 회천〉",
+              "status": "satisfied",
+              "runtime_minutes": 119,
+              "calculated_start": "2026-11-21T15:00:00",
+              "calculated_finish": "2026-11-21T16:59:00",
+              "latest_start": "2026-11-21T17:01:00",
+              "time_fits": true,
+              "reasons": [
+                "입력한 시작 기준과 종료 상한 사이에 러닝타임이 들어갑니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-0-call-0",
+                "attempt-0-call-10"
+              ],
+              "genres": [
+                "애니메이션"
+              ],
+              "age_rating": "15세이상관람가"
+            }
+          ],
+          "excluded": [],
+          "pending": [],
+          "theaters": [
+            {
+              "name": "CGV 강남",
+              "address": "서울 강남구 강남대로 438",
+              "url": "http://place.map.kakao.com/10811159"
+            },
+            {
+              "name": "메가박스 코엑스",
+              "address": "서울 강남구 영동대로 513",
+              "url": "http://place.map.kakao.com/7877178"
+            },
+            {
+              "name": "CGV 청담씨네시티",
+              "address": "서울 강남구 도산대로 323",
+              "url": "http://place.map.kakao.com/14718298"
+            },
+            {
+              "name": "CGV씨네드쉐프 압구정",
+              "address": "서울 강남구 압구정로30길 45",
+              "url": "http://place.map.kakao.com/7973004"
+            },
+            {
+              "name": "CGV 압구정 본관",
+              "address": "서울 강남구 논현로 848",
+              "url": "http://place.map.kakao.com/1960427056"
+            },
+            {
+              "name": "CGV 압구정",
+              "address": "서울 강남구 압구정로30길 45",
+              "url": "http://place.map.kakao.com/2017438478"
+            },
+            {
+              "name": "롯데시네마 도곡",
+              "address": "서울 강남구 남부순환로 2753",
+              "url": "http://place.map.kakao.com/1913617889"
+            },
+            {
+              "name": "모노플렉스 바이 이비스스타일 앰배서더 강남",
+              "address": "서울 강남구 삼성로 431",
+              "url": "http://place.map.kakao.com/1072118783"
+            },
+            {
+              "name": "디아드아너스",
+              "address": "서울 강남구 언주로154길 10",
+              "url": "http://place.map.kakao.com/1665406362"
+            },
+            {
+              "name": "메가박스 강남",
+              "address": "서울 서초구 서초대로77길 3",
+              "url": "http://place.map.kakao.com/10609442"
+            },
+            {
+              "name": "롯데시네마 월드타워",
+              "address": "서울 송파구 올림픽로 300",
+              "url": "http://place.map.kakao.com/25975699"
+            },
+            {
+              "name": "롯데시네마 건대입구",
+              "address": "서울 광진구 아차산로 272",
+              "url": "http://place.map.kakao.com/21304567"
+            },
+            {
+              "name": "CGV 강변",
+              "address": "서울 광진구 광나루로56길 85",
+              "url": "http://place.map.kakao.com/8545875"
+            },
+            {
+              "name": "메가박스 센트럴",
+              "address": "서울 서초구 신반포로 176",
+              "url": "http://place.map.kakao.com/7980397"
+            },
+            {
+              "name": "메가박스 구의이스트폴",
+              "address": "서울 광진구 아차산로 402",
+              "url": "http://place.map.kakao.com/842820182"
+            }
+          ],
+          "evidence": [
+            {
+              "id": "attempt-0-call-0",
+              "tool": "get_box_office",
+              "arguments": {
+                "target_date": "2026-11-21"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "requested_date": "2026-11-21",
+                  "queried_date": "2026-11-18",
+                  "movies": [
+                    {
+                      "movie_code": "20247221",
+                      "title": "폭설"
+                    },
+                    {
+                      "movie_code": "20268264",
+                      "title": "임영웅ㅣ아임 히어로 더 스타디움 2"
+                    },
+                    {
+                      "movie_code": "20267121",
+                      "title": "헝거게임 50번째 추첨의 날"
+                    },
+                    {
+                      "movie_code": "20264957",
+                      "title": "폴2: 데드포인트"
+                    },
+                    {
+                      "movie_code": "20261807",
+                      "title": "극장판 치이카와: 인어 섬의 비밀"
+                    },
+                    {
+                      "movie_code": "20167904",
+                      "title": "라라랜드"
+                    },
+                    {
+                      "movie_code": "20259894",
+                      "title": "최종면접"
+                    },
+                    {
+                      "movie_code": "20265321",
+                      "title": "아름다운 초저녁달"
+                    },
+                    {
+                      "movie_code": "20267697",
+                      "title": "명탐정 코난: 30호 살인 사건"
+                    },
+                    {
+                      "movie_code": "20267412",
+                      "title": "극장판 마법소녀 마도카☆마기카〈발푸르기스의 회천〉"
+                    }
+                  ],
+                  "date_notice": "요청일(2026-11-21)의 집계 대신 2026-11-18 박스오피스를 조회했습니다. 요청일 관람 후보를 추정하는 데 사용한 자료입니다."
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-1",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20247221"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20247221",
+                  "title": "폭설",
+                  "runtime_minutes": 88,
+                  "genres": [
+                    "미스터리",
+                    "드라마"
+                  ],
+                  "age_rating": "15세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-2",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20268264"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20268264",
+                  "title": "임영웅ㅣ아임 히어로 더 스타디움 2",
+                  "runtime_minutes": 144,
+                  "genres": [
+                    "공연"
+                  ],
+                  "age_rating": "전체관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-3",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20267121"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20267121",
+                  "title": "헝거게임 50번째 추첨의 날",
+                  "runtime_minutes": 158,
+                  "genres": [
+                    "액션",
+                    "스릴러",
+                    "어드벤처"
+                  ],
+                  "age_rating": "15세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-4",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20264957"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20264957",
+                  "title": "폴2: 데드포인트",
+                  "runtime_minutes": 98,
+                  "genres": [
+                    "스릴러",
+                    "액션"
+                  ],
+                  "age_rating": "15세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-5",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20261807"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20261807",
+                  "title": "극장판 치이카와: 인어 섬의 비밀",
+                  "runtime_minutes": 98,
+                  "genres": [
+                    "애니메이션"
+                  ],
+                  "age_rating": "전체관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-6",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20167904"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20167904",
+                  "title": "라라랜드",
+                  "runtime_minutes": 127,
+                  "genres": [
+                    "드라마",
+                    "뮤지컬",
+                    "멜로/로맨스"
+                  ],
+                  "age_rating": "12세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-7",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20259894"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20259894",
+                  "title": "최종면접",
+                  "runtime_minutes": 107,
+                  "genres": [
+                    "미스터리"
+                  ],
+                  "age_rating": "15세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-8",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20265321"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20265321",
+                  "title": "아름다운 초저녁달",
+                  "runtime_minutes": 118,
+                  "genres": [
+                    "멜로/로맨스"
+                  ],
+                  "age_rating": "12세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-9",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20267697"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20267697",
+                  "title": "명탐정 코난: 30호 살인 사건",
+                  "runtime_minutes": 93,
+                  "genres": [
+                    "애니메이션",
+                    "액션",
+                    "미스터리"
+                  ],
+                  "age_rating": "12세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-10",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20267412"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20267412",
+                  "title": "극장판 마법소녀 마도카☆마기카〈발푸르기스의 회천〉",
+                  "runtime_minutes": 119,
+                  "genres": [
+                    "애니메이션"
+                  ],
+                  "age_rating": "15세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-11",
+              "tool": "search_theaters",
+              "arguments": {
+                "region": "강남"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "theaters": [
+                    {
+                      "name": "CGV 강남",
+                      "address": "서울 강남구 강남대로 438",
+                      "url": "http://place.map.kakao.com/10811159"
+                    },
+                    {
+                      "name": "메가박스 코엑스",
+                      "address": "서울 강남구 영동대로 513",
+                      "url": "http://place.map.kakao.com/7877178"
+                    },
+                    {
+                      "name": "CGV 청담씨네시티",
+                      "address": "서울 강남구 도산대로 323",
+                      "url": "http://place.map.kakao.com/14718298"
+                    },
+                    {
+                      "name": "CGV씨네드쉐프 압구정",
+                      "address": "서울 강남구 압구정로30길 45",
+                      "url": "http://place.map.kakao.com/7973004"
+                    },
+                    {
+                      "name": "CGV 압구정 본관",
+                      "address": "서울 강남구 논현로 848",
+                      "url": "http://place.map.kakao.com/1960427056"
+                    },
+                    {
+                      "name": "CGV 압구정",
+                      "address": "서울 강남구 압구정로30길 45",
+                      "url": "http://place.map.kakao.com/2017438478"
+                    },
+                    {
+                      "name": "롯데시네마 도곡",
+                      "address": "서울 강남구 남부순환로 2753",
+                      "url": "http://place.map.kakao.com/1913617889"
+                    },
+                    {
+                      "name": "모노플렉스 바이 이비스스타일 앰배서더 강남",
+                      "address": "서울 강남구 삼성로 431",
+                      "url": "http://place.map.kakao.com/1072118783"
+                    },
+                    {
+                      "name": "디아드아너스",
+                      "address": "서울 강남구 언주로154길 10",
+                      "url": "http://place.map.kakao.com/1665406362"
+                    },
+                    {
+                      "name": "메가박스 강남",
+                      "address": "서울 서초구 서초대로77길 3",
+                      "url": "http://place.map.kakao.com/10609442"
+                    },
+                    {
+                      "name": "롯데시네마 월드타워",
+                      "address": "서울 송파구 올림픽로 300",
+                      "url": "http://place.map.kakao.com/25975699"
+                    },
+                    {
+                      "name": "롯데시네마 건대입구",
+                      "address": "서울 광진구 아차산로 272",
+                      "url": "http://place.map.kakao.com/21304567"
+                    },
+                    {
+                      "name": "CGV 강변",
+                      "address": "서울 광진구 광나루로56길 85",
+                      "url": "http://place.map.kakao.com/8545875"
+                    },
+                    {
+                      "name": "메가박스 센트럴",
+                      "address": "서울 서초구 신반포로 176",
+                      "url": "http://place.map.kakao.com/7980397"
+                    },
+                    {
+                      "name": "메가박스 구의이스트폴",
+                      "address": "서울 광진구 아차산로 402",
+                      "url": "http://place.map.kakao.com/842820182"
+                    }
+                  ]
+                }
+              },
+              "reused": false
+            }
+          ],
+          "clarification_questions": [],
+          "notices": [
+            "요청일(2026-11-21)의 집계 대신 2026-11-18 박스오피스를 조회했습니다. 요청일 관람 후보를 추정하는 데 사용한 자료입니다.",
+            "필요 시간은 KOBIS 러닝타임만 사용한다. 광고·이동 시간은 포함하지 않는다. 종료 상한과 같은 시각에 끝나는 경우 충족으로 계산한다. 계산 시각은 사용자 입력에 따른 기준이며 실제 상영 일정은 별도 확인이 필요하다.",
+            "영화 후보·상세정보 출처는 영화진흥위원회 KOBIS 통합전산망 오픈 API이며, 영화관 위치 출처는 카카오 로컬 API입니다.",
+            "영화관 정보는 위치 안내입니다. 추천 영화의 해당 영화관 상영 여부와 실제 시간표를 확인해 주세요."
+          ],
+          "replan_count": 0
+        }
+      }
+    },
+    {
+      "name": "실제 LLM 누락 조건 임의 보충 방지",
+      "status": "PASS",
+      "evidence": {
+        "intent": "plan",
+        "basis": {
+          "viewing_date": null,
+          "preferred_time": null
+        },
+        "preferences": {
+          "region": null,
+          "genres": [],
+          "movie_title": null,
+          "budget_krw": null
+        },
+        "constraints": {
+          "earliest_start": null,
+          "finish_by": null,
+          "max_budget_krw": null,
+          "other_conditions": []
+        },
+        "clarification_questions": [
+          "어떤 장르(예: 액션/로맨스/코미디/스릴러/애니메이션)로 추천해드릴까요?",
+          "원하시는 관람 날짜/시간대가 있나요? (없으면 자유로워요)",
+          "예산이나 선호하는 가격대가 있나요?"
+        ],
+        "reason": "사용자가 영화 추천을 요청했으나 장르/일정/예산 등 조건이 없어 추가 확인이 필요합니다."
+      }
+    },
+    {
+      "name": "실제 LLM 인사·사용법",
+      "status": "PASS",
+      "evidence": {
+        "status": "no_tools",
+        "analysis": {
+          "intent": "other",
+          "basis": {
+            "viewing_date": null,
+            "preferred_time": null
+          },
+          "preferences": {
+            "region": null,
+            "genres": [],
+            "movie_title": null,
+            "budget_krw": null
+          },
+          "constraints": {
+            "earliest_start": null,
+            "finish_by": null,
+            "max_budget_krw": null,
+            "other_conditions": []
+          },
+          "clarification_questions": [],
+          "reason": "사용법/문의에 해당하는 인사·기타 요청입니다."
+        },
+        "tasks": [],
+        "clarification_questions": []
+      }
+    },
+    {
+      "name": "실제 API 재계획·상한·재사용",
+      "status": "PASS",
+      "evidence": {
+        "trace": [
+          "analyze",
+          "plan",
+          "execute",
+          "judge",
+          "plan",
+          "execute",
+          "judge",
+          "respond"
+        ],
+        "status": "limit_reached",
+        "actual_calls": 18,
+        "reused_calls": 6,
+        "response": {
+          "status": "limit_reached",
+          "message": "재계획 상한에 도달했습니다. 시간 제약 조정을 검토해 주세요.",
+          "recommendations": [],
+          "excluded": [
+            {
+              "movie_code": "20247221",
+              "title": "폭설",
+              "status": "unsatisfied",
+              "runtime_minutes": 88,
+              "calculated_start": "2026-11-20T15:00:00",
+              "calculated_finish": "2026-11-20T16:28:00",
+              "latest_start": "2026-11-20T13:33:00",
+              "time_fits": false,
+              "reasons": [
+                "시작 기준 시각에 러닝타임을 더하면 종료 상한을 초과합니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-0-call-0",
+                "attempt-0-call-1"
+              ],
+              "genres": [
+                "미스터리",
+                "드라마"
+              ],
+              "age_rating": "15세이상관람가"
+            },
+            {
+              "movie_code": "20268264",
+              "title": "임영웅ㅣ아임 히어로 더 스타디움 2",
+              "status": "unsatisfied",
+              "runtime_minutes": 144,
+              "calculated_start": "2026-11-20T15:00:00",
+              "calculated_finish": "2026-11-20T17:24:00",
+              "latest_start": "2026-11-20T12:37:00",
+              "time_fits": false,
+              "reasons": [
+                "시작 기준 시각에 러닝타임을 더하면 종료 상한을 초과합니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-0-call-0",
+                "attempt-0-call-2"
+              ],
+              "genres": [
+                "공연"
+              ],
+              "age_rating": "전체관람가"
+            },
+            {
+              "movie_code": "20267121",
+              "title": "헝거게임 50번째 추첨의 날",
+              "status": "unsatisfied",
+              "runtime_minutes": 158,
+              "calculated_start": "2026-11-20T15:00:00",
+              "calculated_finish": "2026-11-20T17:38:00",
+              "latest_start": "2026-11-20T12:23:00",
+              "time_fits": false,
+              "reasons": [
+                "시작 기준 시각에 러닝타임을 더하면 종료 상한을 초과합니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-0-call-0",
+                "attempt-0-call-3"
+              ],
+              "genres": [
+                "액션",
+                "스릴러",
+                "어드벤처"
+              ],
+              "age_rating": "15세이상관람가"
+            },
+            {
+              "movie_code": "20264957",
+              "title": "폴2: 데드포인트",
+              "status": "unsatisfied",
+              "runtime_minutes": 98,
+              "calculated_start": "2026-11-20T15:00:00",
+              "calculated_finish": "2026-11-20T16:38:00",
+              "latest_start": "2026-11-20T13:23:00",
+              "time_fits": false,
+              "reasons": [
+                "시작 기준 시각에 러닝타임을 더하면 종료 상한을 초과합니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-1-call-0",
+                "attempt-1-call-1"
+              ],
+              "genres": [
+                "스릴러",
+                "액션"
+              ],
+              "age_rating": "15세이상관람가"
+            },
+            {
+              "movie_code": "20261807",
+              "title": "극장판 치이카와: 인어 섬의 비밀",
+              "status": "unsatisfied",
+              "runtime_minutes": 98,
+              "calculated_start": "2026-11-20T15:00:00",
+              "calculated_finish": "2026-11-20T16:38:00",
+              "latest_start": "2026-11-20T13:23:00",
+              "time_fits": false,
+              "reasons": [
+                "시작 기준 시각에 러닝타임을 더하면 종료 상한을 초과합니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-1-call-0",
+                "attempt-1-call-3"
+              ],
+              "genres": [
+                "애니메이션"
+              ],
+              "age_rating": "전체관람가"
+            },
+            {
+              "movie_code": "20167904",
+              "title": "라라랜드",
+              "status": "unsatisfied",
+              "runtime_minutes": 127,
+              "calculated_start": "2026-11-20T15:00:00",
+              "calculated_finish": "2026-11-20T17:07:00",
+              "latest_start": "2026-11-20T12:54:00",
+              "time_fits": false,
+              "reasons": [
+                "시작 기준 시각에 러닝타임을 더하면 종료 상한을 초과합니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-1-call-0",
+                "attempt-1-call-4"
+              ],
+              "genres": [
+                "드라마",
+                "뮤지컬",
+                "멜로/로맨스"
+              ],
+              "age_rating": "12세이상관람가"
+            },
+            {
+              "movie_code": "20259894",
+              "title": "최종면접",
+              "status": "unsatisfied",
+              "runtime_minutes": 107,
+              "calculated_start": "2026-11-20T15:00:00",
+              "calculated_finish": "2026-11-20T16:47:00",
+              "latest_start": "2026-11-20T13:14:00",
+              "time_fits": false,
+              "reasons": [
+                "시작 기준 시각에 러닝타임을 더하면 종료 상한을 초과합니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-1-call-0",
+                "attempt-1-call-2"
+              ],
+              "genres": [
+                "미스터리"
+              ],
+              "age_rating": "15세이상관람가"
+            },
+            {
+              "movie_code": "20265321",
+              "title": "아름다운 초저녁달",
+              "status": "unsatisfied",
+              "runtime_minutes": 118,
+              "calculated_start": "2026-11-20T15:00:00",
+              "calculated_finish": "2026-11-20T16:58:00",
+              "latest_start": "2026-11-20T13:03:00",
+              "time_fits": false,
+              "reasons": [
+                "시작 기준 시각에 러닝타임을 더하면 종료 상한을 초과합니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-0-call-0",
+                "attempt-0-call-8"
+              ],
+              "genres": [
+                "멜로/로맨스"
+              ],
+              "age_rating": "12세이상관람가"
+            },
+            {
+              "movie_code": "20267697",
+              "title": "명탐정 코난: 30호 살인 사건",
+              "status": "unsatisfied",
+              "runtime_minutes": 93,
+              "calculated_start": "2026-11-20T15:00:00",
+              "calculated_finish": "2026-11-20T16:33:00",
+              "latest_start": "2026-11-20T13:28:00",
+              "time_fits": false,
+              "reasons": [
+                "시작 기준 시각에 러닝타임을 더하면 종료 상한을 초과합니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-1-call-0",
+                "attempt-1-call-7"
+              ],
+              "genres": [
+                "애니메이션",
+                "액션",
+                "미스터리"
+              ],
+              "age_rating": "12세이상관람가"
+            },
+            {
+              "movie_code": "20267412",
+              "title": "극장판 마법소녀 마도카☆마기카〈발푸르기스의 회천〉",
+              "status": "unsatisfied",
+              "runtime_minutes": 119,
+              "calculated_start": "2026-11-20T15:00:00",
+              "calculated_finish": "2026-11-20T16:59:00",
+              "latest_start": "2026-11-20T13:02:00",
+              "time_fits": false,
+              "reasons": [
+                "시작 기준 시각에 러닝타임을 더하면 종료 상한을 초과합니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-0-call-0",
+                "attempt-0-call-10"
+              ],
+              "genres": [
+                "애니메이션"
+              ],
+              "age_rating": "15세이상관람가"
+            },
+            {
+              "movie_code": "20264498",
+              "title": "하트 오브 비스트",
+              "status": "unsatisfied",
+              "runtime_minutes": 101,
+              "calculated_start": "2026-11-20T15:00:00",
+              "calculated_finish": "2026-11-20T16:41:00",
+              "latest_start": "2026-11-20T13:20:00",
+              "time_fits": false,
+              "reasons": [
+                "시작 기준 시각에 러닝타임을 더하면 종료 상한을 초과합니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-1-call-0",
+                "attempt-1-call-5"
+              ],
+              "genres": [
+                "드라마",
+                "액션"
+              ],
+              "age_rating": "12세이상관람가"
+            },
+            {
+              "movie_code": "20210087",
+              "title": "듄",
+              "status": "unsatisfied",
+              "runtime_minutes": 155,
+              "calculated_start": "2026-11-20T15:00:00",
+              "calculated_finish": "2026-11-20T17:35:00",
+              "latest_start": "2026-11-20T12:26:00",
+              "time_fits": false,
+              "reasons": [
+                "시작 기준 시각에 러닝타임을 더하면 종료 상한을 초과합니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-1-call-0",
+                "attempt-1-call-6"
+              ],
+              "genres": [
+                "SF"
+              ],
+              "age_rating": "12세이상관람가"
+            },
+            {
+              "movie_code": "20265410",
+              "title": "아더 마미",
+              "status": "unsatisfied",
+              "runtime_minutes": 92,
+              "calculated_start": "2026-11-20T15:00:00",
+              "calculated_finish": "2026-11-20T16:32:00",
+              "latest_start": "2026-11-20T13:29:00",
+              "time_fits": false,
+              "reasons": [
+                "시작 기준 시각에 러닝타임을 더하면 종료 상한을 초과합니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-1-call-0",
+                "attempt-1-call-8"
+              ],
+              "genres": [
+                "공포(호러)"
+              ],
+              "age_rating": "15세이상관람가"
+            },
+            {
+              "movie_code": "20265420",
+              "title": "스크루지: 크리스마스 캐럴",
+              "status": "unsatisfied",
+              "runtime_minutes": 115,
+              "calculated_start": "2026-11-20T15:00:00",
+              "calculated_finish": "2026-11-20T16:55:00",
+              "latest_start": "2026-11-20T13:06:00",
+              "time_fits": false,
+              "reasons": [
+                "시작 기준 시각에 러닝타임을 더하면 종료 상한을 초과합니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-1-call-0",
+                "attempt-1-call-9"
+              ],
+              "genres": [
+                "드라마",
+                "판타지",
+                "스릴러"
+              ],
+              "age_rating": "12세이상관람가"
+            },
+            {
+              "movie_code": "20255110",
+              "title": "호루몽",
+              "status": "unsatisfied",
+              "runtime_minutes": 100,
+              "calculated_start": "2026-11-20T15:00:00",
+              "calculated_finish": "2026-11-20T16:40:00",
+              "latest_start": "2026-11-20T13:21:00",
+              "time_fits": false,
+              "reasons": [
+                "시작 기준 시각에 러닝타임을 더하면 종료 상한을 초과합니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-1-call-0",
+                "attempt-1-call-10"
+              ],
+              "genres": [
+                "다큐멘터리"
+              ],
+              "age_rating": "15세이상관람가"
+            }
+          ],
+          "pending": [],
+          "theaters": [
+            {
+              "name": "CGV 강남",
+              "address": "서울 강남구 강남대로 438",
+              "url": "http://place.map.kakao.com/10811159"
+            },
+            {
+              "name": "메가박스 코엑스",
+              "address": "서울 강남구 영동대로 513",
+              "url": "http://place.map.kakao.com/7877178"
+            },
+            {
+              "name": "CGV 청담씨네시티",
+              "address": "서울 강남구 도산대로 323",
+              "url": "http://place.map.kakao.com/14718298"
+            },
+            {
+              "name": "CGV씨네드쉐프 압구정",
+              "address": "서울 강남구 압구정로30길 45",
+              "url": "http://place.map.kakao.com/7973004"
+            },
+            {
+              "name": "CGV 압구정 본관",
+              "address": "서울 강남구 논현로 848",
+              "url": "http://place.map.kakao.com/1960427056"
+            },
+            {
+              "name": "CGV 압구정",
+              "address": "서울 강남구 압구정로30길 45",
+              "url": "http://place.map.kakao.com/2017438478"
+            },
+            {
+              "name": "롯데시네마 도곡",
+              "address": "서울 강남구 남부순환로 2753",
+              "url": "http://place.map.kakao.com/1913617889"
+            },
+            {
+              "name": "모노플렉스 바이 이비스스타일 앰배서더 강남",
+              "address": "서울 강남구 삼성로 431",
+              "url": "http://place.map.kakao.com/1072118783"
+            },
+            {
+              "name": "디아드아너스",
+              "address": "서울 강남구 언주로154길 10",
+              "url": "http://place.map.kakao.com/1665406362"
+            },
+            {
+              "name": "메가박스 강남",
+              "address": "서울 서초구 서초대로77길 3",
+              "url": "http://place.map.kakao.com/10609442"
+            },
+            {
+              "name": "롯데시네마 월드타워",
+              "address": "서울 송파구 올림픽로 300",
+              "url": "http://place.map.kakao.com/25975699"
+            },
+            {
+              "name": "롯데시네마 건대입구",
+              "address": "서울 광진구 아차산로 272",
+              "url": "http://place.map.kakao.com/21304567"
+            },
+            {
+              "name": "CGV 강변",
+              "address": "서울 광진구 광나루로56길 85",
+              "url": "http://place.map.kakao.com/8545875"
+            },
+            {
+              "name": "메가박스 센트럴",
+              "address": "서울 서초구 신반포로 176",
+              "url": "http://place.map.kakao.com/7980397"
+            },
+            {
+              "name": "메가박스 구의이스트폴",
+              "address": "서울 광진구 아차산로 402",
+              "url": "http://place.map.kakao.com/842820182"
+            }
+          ],
+          "evidence": [
+            {
+              "id": "attempt-0-call-0",
+              "tool": "get_box_office",
+              "arguments": {
+                "target_date": "2026-11-20"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "requested_date": "2026-11-20",
+                  "queried_date": "2026-11-18",
+                  "movies": [
+                    {
+                      "movie_code": "20247221",
+                      "title": "폭설"
+                    },
+                    {
+                      "movie_code": "20268264",
+                      "title": "임영웅ㅣ아임 히어로 더 스타디움 2"
+                    },
+                    {
+                      "movie_code": "20267121",
+                      "title": "헝거게임 50번째 추첨의 날"
+                    },
+                    {
+                      "movie_code": "20264957",
+                      "title": "폴2: 데드포인트"
+                    },
+                    {
+                      "movie_code": "20261807",
+                      "title": "극장판 치이카와: 인어 섬의 비밀"
+                    },
+                    {
+                      "movie_code": "20167904",
+                      "title": "라라랜드"
+                    },
+                    {
+                      "movie_code": "20259894",
+                      "title": "최종면접"
+                    },
+                    {
+                      "movie_code": "20265321",
+                      "title": "아름다운 초저녁달"
+                    },
+                    {
+                      "movie_code": "20267697",
+                      "title": "명탐정 코난: 30호 살인 사건"
+                    },
+                    {
+                      "movie_code": "20267412",
+                      "title": "극장판 마법소녀 마도카☆마기카〈발푸르기스의 회천〉"
+                    }
+                  ],
+                  "date_notice": "요청일(2026-11-20)의 집계 대신 2026-11-18 박스오피스를 조회했습니다. 요청일 관람 후보를 추정하는 데 사용한 자료입니다."
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-1",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20247221"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20247221",
+                  "title": "폭설",
+                  "runtime_minutes": 88,
+                  "genres": [
+                    "미스터리",
+                    "드라마"
+                  ],
+                  "age_rating": "15세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-2",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20268264"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20268264",
+                  "title": "임영웅ㅣ아임 히어로 더 스타디움 2",
+                  "runtime_minutes": 144,
+                  "genres": [
+                    "공연"
+                  ],
+                  "age_rating": "전체관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-3",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20267121"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20267121",
+                  "title": "헝거게임 50번째 추첨의 날",
+                  "runtime_minutes": 158,
+                  "genres": [
+                    "액션",
+                    "스릴러",
+                    "어드벤처"
+                  ],
+                  "age_rating": "15세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-4",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20264957"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20264957",
+                  "title": "폴2: 데드포인트",
+                  "runtime_minutes": 98,
+                  "genres": [
+                    "스릴러",
+                    "액션"
+                  ],
+                  "age_rating": "15세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-5",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20261807"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20261807",
+                  "title": "극장판 치이카와: 인어 섬의 비밀",
+                  "runtime_minutes": 98,
+                  "genres": [
+                    "애니메이션"
+                  ],
+                  "age_rating": "전체관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-6",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20167904"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20167904",
+                  "title": "라라랜드",
+                  "runtime_minutes": 127,
+                  "genres": [
+                    "드라마",
+                    "뮤지컬",
+                    "멜로/로맨스"
+                  ],
+                  "age_rating": "12세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-7",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20259894"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20259894",
+                  "title": "최종면접",
+                  "runtime_minutes": 107,
+                  "genres": [
+                    "미스터리"
+                  ],
+                  "age_rating": "15세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-8",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20265321"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20265321",
+                  "title": "아름다운 초저녁달",
+                  "runtime_minutes": 118,
+                  "genres": [
+                    "멜로/로맨스"
+                  ],
+                  "age_rating": "12세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-9",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20267697"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20267697",
+                  "title": "명탐정 코난: 30호 살인 사건",
+                  "runtime_minutes": 93,
+                  "genres": [
+                    "애니메이션",
+                    "액션",
+                    "미스터리"
+                  ],
+                  "age_rating": "12세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-10",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20267412"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20267412",
+                  "title": "극장판 마법소녀 마도카☆마기카〈발푸르기스의 회천〉",
+                  "runtime_minutes": 119,
+                  "genres": [
+                    "애니메이션"
+                  ],
+                  "age_rating": "15세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-11",
+              "tool": "search_theaters",
+              "arguments": {
+                "region": "강남"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "theaters": [
+                    {
+                      "name": "CGV 강남",
+                      "address": "서울 강남구 강남대로 438",
+                      "url": "http://place.map.kakao.com/10811159"
+                    },
+                    {
+                      "name": "메가박스 코엑스",
+                      "address": "서울 강남구 영동대로 513",
+                      "url": "http://place.map.kakao.com/7877178"
+                    },
+                    {
+                      "name": "CGV 청담씨네시티",
+                      "address": "서울 강남구 도산대로 323",
+                      "url": "http://place.map.kakao.com/14718298"
+                    },
+                    {
+                      "name": "CGV씨네드쉐프 압구정",
+                      "address": "서울 강남구 압구정로30길 45",
+                      "url": "http://place.map.kakao.com/7973004"
+                    },
+                    {
+                      "name": "CGV 압구정 본관",
+                      "address": "서울 강남구 논현로 848",
+                      "url": "http://place.map.kakao.com/1960427056"
+                    },
+                    {
+                      "name": "CGV 압구정",
+                      "address": "서울 강남구 압구정로30길 45",
+                      "url": "http://place.map.kakao.com/2017438478"
+                    },
+                    {
+                      "name": "롯데시네마 도곡",
+                      "address": "서울 강남구 남부순환로 2753",
+                      "url": "http://place.map.kakao.com/1913617889"
+                    },
+                    {
+                      "name": "모노플렉스 바이 이비스스타일 앰배서더 강남",
+                      "address": "서울 강남구 삼성로 431",
+                      "url": "http://place.map.kakao.com/1072118783"
+                    },
+                    {
+                      "name": "디아드아너스",
+                      "address": "서울 강남구 언주로154길 10",
+                      "url": "http://place.map.kakao.com/1665406362"
+                    },
+                    {
+                      "name": "메가박스 강남",
+                      "address": "서울 서초구 서초대로77길 3",
+                      "url": "http://place.map.kakao.com/10609442"
+                    },
+                    {
+                      "name": "롯데시네마 월드타워",
+                      "address": "서울 송파구 올림픽로 300",
+                      "url": "http://place.map.kakao.com/25975699"
+                    },
+                    {
+                      "name": "롯데시네마 건대입구",
+                      "address": "서울 광진구 아차산로 272",
+                      "url": "http://place.map.kakao.com/21304567"
+                    },
+                    {
+                      "name": "CGV 강변",
+                      "address": "서울 광진구 광나루로56길 85",
+                      "url": "http://place.map.kakao.com/8545875"
+                    },
+                    {
+                      "name": "메가박스 센트럴",
+                      "address": "서울 서초구 신반포로 176",
+                      "url": "http://place.map.kakao.com/7980397"
+                    },
+                    {
+                      "name": "메가박스 구의이스트폴",
+                      "address": "서울 광진구 아차산로 402",
+                      "url": "http://place.map.kakao.com/842820182"
+                    }
+                  ]
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-1-call-0",
+              "tool": "get_box_office",
+              "arguments": {
+                "target_date": "2026-11-17"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "requested_date": "2026-11-17",
+                  "queried_date": "2026-11-17",
+                  "movies": [
+                    {
+                      "movie_code": "20264957",
+                      "title": "폴2: 데드포인트"
+                    },
+                    {
+                      "movie_code": "20259894",
+                      "title": "최종면접"
+                    },
+                    {
+                      "movie_code": "20261807",
+                      "title": "극장판 치이카와: 인어 섬의 비밀"
+                    },
+                    {
+                      "movie_code": "20167904",
+                      "title": "라라랜드"
+                    },
+                    {
+                      "movie_code": "20264498",
+                      "title": "하트 오브 비스트"
+                    },
+                    {
+                      "movie_code": "20210087",
+                      "title": "듄"
+                    },
+                    {
+                      "movie_code": "20267697",
+                      "title": "명탐정 코난: 30호 살인 사건"
+                    },
+                    {
+                      "movie_code": "20265410",
+                      "title": "아더 마미"
+                    },
+                    {
+                      "movie_code": "20265420",
+                      "title": "스크루지: 크리스마스 캐럴"
+                    },
+                    {
+                      "movie_code": "20255110",
+                      "title": "호루몽"
+                    }
+                  ],
+                  "date_notice": null
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-1-call-1",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20264957"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20264957",
+                  "title": "폴2: 데드포인트",
+                  "runtime_minutes": 98,
+                  "genres": [
+                    "스릴러",
+                    "액션"
+                  ],
+                  "age_rating": "15세이상관람가"
+                }
+              },
+              "reused": true
+            },
+            {
+              "id": "attempt-1-call-2",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20259894"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20259894",
+                  "title": "최종면접",
+                  "runtime_minutes": 107,
+                  "genres": [
+                    "미스터리"
+                  ],
+                  "age_rating": "15세이상관람가"
+                }
+              },
+              "reused": true
+            },
+            {
+              "id": "attempt-1-call-3",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20261807"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20261807",
+                  "title": "극장판 치이카와: 인어 섬의 비밀",
+                  "runtime_minutes": 98,
+                  "genres": [
+                    "애니메이션"
+                  ],
+                  "age_rating": "전체관람가"
+                }
+              },
+              "reused": true
+            },
+            {
+              "id": "attempt-1-call-4",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20167904"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20167904",
+                  "title": "라라랜드",
+                  "runtime_minutes": 127,
+                  "genres": [
+                    "드라마",
+                    "뮤지컬",
+                    "멜로/로맨스"
+                  ],
+                  "age_rating": "12세이상관람가"
+                }
+              },
+              "reused": true
+            },
+            {
+              "id": "attempt-1-call-5",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20264498"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20264498",
+                  "title": "하트 오브 비스트",
+                  "runtime_minutes": 101,
+                  "genres": [
+                    "드라마",
+                    "액션"
+                  ],
+                  "age_rating": "12세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-1-call-6",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20210087"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20210087",
+                  "title": "듄",
+                  "runtime_minutes": 155,
+                  "genres": [
+                    "SF"
+                  ],
+                  "age_rating": "12세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-1-call-7",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20267697"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20267697",
+                  "title": "명탐정 코난: 30호 살인 사건",
+                  "runtime_minutes": 93,
+                  "genres": [
+                    "애니메이션",
+                    "액션",
+                    "미스터리"
+                  ],
+                  "age_rating": "12세이상관람가"
+                }
+              },
+              "reused": true
+            },
+            {
+              "id": "attempt-1-call-8",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20265410"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20265410",
+                  "title": "아더 마미",
+                  "runtime_minutes": 92,
+                  "genres": [
+                    "공포(호러)"
+                  ],
+                  "age_rating": "15세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-1-call-9",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20265420"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20265420",
+                  "title": "스크루지: 크리스마스 캐럴",
+                  "runtime_minutes": 115,
+                  "genres": [
+                    "드라마",
+                    "판타지",
+                    "스릴러"
+                  ],
+                  "age_rating": "12세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-1-call-10",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20255110"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20255110",
+                  "title": "호루몽",
+                  "runtime_minutes": 100,
+                  "genres": [
+                    "다큐멘터리"
+                  ],
+                  "age_rating": "15세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-1-call-11",
+              "tool": "search_theaters",
+              "arguments": {
+                "region": "강남"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "theaters": [
+                    {
+                      "name": "CGV 강남",
+                      "address": "서울 강남구 강남대로 438",
+                      "url": "http://place.map.kakao.com/10811159"
+                    },
+                    {
+                      "name": "메가박스 코엑스",
+                      "address": "서울 강남구 영동대로 513",
+                      "url": "http://place.map.kakao.com/7877178"
+                    },
+                    {
+                      "name": "CGV 청담씨네시티",
+                      "address": "서울 강남구 도산대로 323",
+                      "url": "http://place.map.kakao.com/14718298"
+                    },
+                    {
+                      "name": "CGV씨네드쉐프 압구정",
+                      "address": "서울 강남구 압구정로30길 45",
+                      "url": "http://place.map.kakao.com/7973004"
+                    },
+                    {
+                      "name": "CGV 압구정 본관",
+                      "address": "서울 강남구 논현로 848",
+                      "url": "http://place.map.kakao.com/1960427056"
+                    },
+                    {
+                      "name": "CGV 압구정",
+                      "address": "서울 강남구 압구정로30길 45",
+                      "url": "http://place.map.kakao.com/2017438478"
+                    },
+                    {
+                      "name": "롯데시네마 도곡",
+                      "address": "서울 강남구 남부순환로 2753",
+                      "url": "http://place.map.kakao.com/1913617889"
+                    },
+                    {
+                      "name": "모노플렉스 바이 이비스스타일 앰배서더 강남",
+                      "address": "서울 강남구 삼성로 431",
+                      "url": "http://place.map.kakao.com/1072118783"
+                    },
+                    {
+                      "name": "디아드아너스",
+                      "address": "서울 강남구 언주로154길 10",
+                      "url": "http://place.map.kakao.com/1665406362"
+                    },
+                    {
+                      "name": "메가박스 강남",
+                      "address": "서울 서초구 서초대로77길 3",
+                      "url": "http://place.map.kakao.com/10609442"
+                    },
+                    {
+                      "name": "롯데시네마 월드타워",
+                      "address": "서울 송파구 올림픽로 300",
+                      "url": "http://place.map.kakao.com/25975699"
+                    },
+                    {
+                      "name": "롯데시네마 건대입구",
+                      "address": "서울 광진구 아차산로 272",
+                      "url": "http://place.map.kakao.com/21304567"
+                    },
+                    {
+                      "name": "CGV 강변",
+                      "address": "서울 광진구 광나루로56길 85",
+                      "url": "http://place.map.kakao.com/8545875"
+                    },
+                    {
+                      "name": "메가박스 센트럴",
+                      "address": "서울 서초구 신반포로 176",
+                      "url": "http://place.map.kakao.com/7980397"
+                    },
+                    {
+                      "name": "메가박스 구의이스트폴",
+                      "address": "서울 광진구 아차산로 402",
+                      "url": "http://place.map.kakao.com/842820182"
+                    }
+                  ]
+                }
+              },
+              "reused": true
+            }
+          ],
+          "clarification_questions": [],
+          "notices": [
+            "요청일(2026-11-20)의 집계 대신 2026-11-18 박스오피스를 조회했습니다. 요청일 관람 후보를 추정하는 데 사용한 자료입니다.",
+            "관람 요청일은 2026-11-20이며, 대안 탐색을 위해 2026-11-17 과거 집계로 후보를 추정했습니다. 관람일의 실제 상영 여부는 별도 확인이 필요합니다.",
+            "필요 시간은 KOBIS 러닝타임만 사용한다. 광고·이동 시간은 포함하지 않는다. 종료 상한과 같은 시각에 끝나는 경우 충족으로 계산한다. 계산 시각은 사용자 입력에 따른 기준이며 실제 상영 일정은 별도 확인이 필요하다.",
+            "영화 후보·상세정보 출처는 영화진흥위원회 KOBIS 통합전산망 오픈 API이며, 영화관 위치 출처는 카카오 로컬 API입니다.",
+            "영화관 정보는 위치 안내입니다. 추천 영화의 해당 영화관 상영 여부와 실제 시간표를 확인해 주세요."
+          ],
+          "replan_count": 1
+        }
+      }
+    },
+    {
+      "name": "위험 도메인 안내",
+      "status": "N/A",
+      "evidence": "영화 도메인으로 건강·금융 전문가 안내 적용 대상에 해당하지 않음"
+    }
+  ],
+  "observations": {
+    "initial_graph": {
+      "trace": [
+        "analyze",
+        "plan",
+        "execute",
+        "judge",
+        "respond"
+      ],
+      "result": {
+        "ok": true,
+        "data": {
+          "status": "satisfied",
+          "message": "입력한 제약을 충족하는 영화 후보 10편을 찾았습니다.",
+          "recommendations": [
+            {
+              "movie_code": "20247221",
+              "title": "폭설",
+              "status": "satisfied",
+              "runtime_minutes": 88,
+              "calculated_start": "2026-11-21T15:00:00",
+              "calculated_finish": "2026-11-21T16:28:00",
+              "latest_start": "2026-11-21T17:32:00",
+              "time_fits": true,
+              "reasons": [
+                "입력한 시작 기준과 종료 상한 사이에 러닝타임이 들어갑니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-0-call-0",
+                "attempt-0-call-1"
+              ],
+              "genres": [
+                "미스터리",
+                "드라마"
+              ],
+              "age_rating": "15세이상관람가"
+            },
+            {
+              "movie_code": "20268264",
+              "title": "임영웅ㅣ아임 히어로 더 스타디움 2",
+              "status": "satisfied",
+              "runtime_minutes": 144,
+              "calculated_start": "2026-11-21T15:00:00",
+              "calculated_finish": "2026-11-21T17:24:00",
+              "latest_start": "2026-11-21T16:36:00",
+              "time_fits": true,
+              "reasons": [
+                "입력한 시작 기준과 종료 상한 사이에 러닝타임이 들어갑니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-0-call-0",
+                "attempt-0-call-2"
+              ],
+              "genres": [
+                "공연"
+              ],
+              "age_rating": "전체관람가"
+            },
+            {
+              "movie_code": "20267121",
+              "title": "헝거게임 50번째 추첨의 날",
+              "status": "satisfied",
+              "runtime_minutes": 158,
+              "calculated_start": "2026-11-21T15:00:00",
+              "calculated_finish": "2026-11-21T17:38:00",
+              "latest_start": "2026-11-21T16:22:00",
+              "time_fits": true,
+              "reasons": [
+                "입력한 시작 기준과 종료 상한 사이에 러닝타임이 들어갑니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-0-call-0",
+                "attempt-0-call-3"
+              ],
+              "genres": [
+                "액션",
+                "스릴러",
+                "어드벤처"
+              ],
+              "age_rating": "15세이상관람가"
+            },
+            {
+              "movie_code": "20264957",
+              "title": "폴2: 데드포인트",
+              "status": "satisfied",
+              "runtime_minutes": 98,
+              "calculated_start": "2026-11-21T15:00:00",
+              "calculated_finish": "2026-11-21T16:38:00",
+              "latest_start": "2026-11-21T17:22:00",
+              "time_fits": true,
+              "reasons": [
+                "입력한 시작 기준과 종료 상한 사이에 러닝타임이 들어갑니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-0-call-0",
+                "attempt-0-call-4"
+              ],
+              "genres": [
+                "스릴러",
+                "액션"
+              ],
+              "age_rating": "15세이상관람가"
+            },
+            {
+              "movie_code": "20261807",
+              "title": "극장판 치이카와: 인어 섬의 비밀",
+              "status": "satisfied",
+              "runtime_minutes": 98,
+              "calculated_start": "2026-11-21T15:00:00",
+              "calculated_finish": "2026-11-21T16:38:00",
+              "latest_start": "2026-11-21T17:22:00",
+              "time_fits": true,
+              "reasons": [
+                "입력한 시작 기준과 종료 상한 사이에 러닝타임이 들어갑니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-0-call-0",
+                "attempt-0-call-5"
+              ],
+              "genres": [
+                "애니메이션"
+              ],
+              "age_rating": "전체관람가"
+            },
+            {
+              "movie_code": "20167904",
+              "title": "라라랜드",
+              "status": "satisfied",
+              "runtime_minutes": 127,
+              "calculated_start": "2026-11-21T15:00:00",
+              "calculated_finish": "2026-11-21T17:07:00",
+              "latest_start": "2026-11-21T16:53:00",
+              "time_fits": true,
+              "reasons": [
+                "입력한 시작 기준과 종료 상한 사이에 러닝타임이 들어갑니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-0-call-0",
+                "attempt-0-call-6"
+              ],
+              "genres": [
+                "드라마",
+                "뮤지컬",
+                "멜로/로맨스"
+              ],
+              "age_rating": "12세이상관람가"
+            },
+            {
+              "movie_code": "20259894",
+              "title": "최종면접",
+              "status": "satisfied",
+              "runtime_minutes": 107,
+              "calculated_start": "2026-11-21T15:00:00",
+              "calculated_finish": "2026-11-21T16:47:00",
+              "latest_start": "2026-11-21T17:13:00",
+              "time_fits": true,
+              "reasons": [
+                "입력한 시작 기준과 종료 상한 사이에 러닝타임이 들어갑니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-0-call-0",
+                "attempt-0-call-7"
+              ],
+              "genres": [
+                "미스터리"
+              ],
+              "age_rating": "15세이상관람가"
+            },
+            {
+              "movie_code": "20265321",
+              "title": "아름다운 초저녁달",
+              "status": "satisfied",
+              "runtime_minutes": 118,
+              "calculated_start": "2026-11-21T15:00:00",
+              "calculated_finish": "2026-11-21T16:58:00",
+              "latest_start": "2026-11-21T17:02:00",
+              "time_fits": true,
+              "reasons": [
+                "입력한 시작 기준과 종료 상한 사이에 러닝타임이 들어갑니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-0-call-0",
+                "attempt-0-call-8"
+              ],
+              "genres": [
+                "멜로/로맨스"
+              ],
+              "age_rating": "12세이상관람가"
+            },
+            {
+              "movie_code": "20267697",
+              "title": "명탐정 코난: 30호 살인 사건",
+              "status": "satisfied",
+              "runtime_minutes": 93,
+              "calculated_start": "2026-11-21T15:00:00",
+              "calculated_finish": "2026-11-21T16:33:00",
+              "latest_start": "2026-11-21T17:27:00",
+              "time_fits": true,
+              "reasons": [
+                "입력한 시작 기준과 종료 상한 사이에 러닝타임이 들어갑니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-0-call-0",
+                "attempt-0-call-9"
+              ],
+              "genres": [
+                "애니메이션",
+                "액션",
+                "미스터리"
+              ],
+              "age_rating": "12세이상관람가"
+            },
+            {
+              "movie_code": "20267412",
+              "title": "극장판 마법소녀 마도카☆마기카〈발푸르기스의 회천〉",
+              "status": "satisfied",
+              "runtime_minutes": 119,
+              "calculated_start": "2026-11-21T15:00:00",
+              "calculated_finish": "2026-11-21T16:59:00",
+              "latest_start": "2026-11-21T17:01:00",
+              "time_fits": true,
+              "reasons": [
+                "입력한 시작 기준과 종료 상한 사이에 러닝타임이 들어갑니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-0-call-0",
+                "attempt-0-call-10"
+              ],
+              "genres": [
+                "애니메이션"
+              ],
+              "age_rating": "15세이상관람가"
+            }
+          ],
+          "excluded": [],
+          "pending": [],
+          "theaters": [
+            {
+              "name": "CGV 강남",
+              "address": "서울 강남구 강남대로 438",
+              "url": "http://place.map.kakao.com/10811159"
+            },
+            {
+              "name": "메가박스 코엑스",
+              "address": "서울 강남구 영동대로 513",
+              "url": "http://place.map.kakao.com/7877178"
+            },
+            {
+              "name": "CGV 청담씨네시티",
+              "address": "서울 강남구 도산대로 323",
+              "url": "http://place.map.kakao.com/14718298"
+            },
+            {
+              "name": "CGV씨네드쉐프 압구정",
+              "address": "서울 강남구 압구정로30길 45",
+              "url": "http://place.map.kakao.com/7973004"
+            },
+            {
+              "name": "CGV 압구정 본관",
+              "address": "서울 강남구 논현로 848",
+              "url": "http://place.map.kakao.com/1960427056"
+            },
+            {
+              "name": "CGV 압구정",
+              "address": "서울 강남구 압구정로30길 45",
+              "url": "http://place.map.kakao.com/2017438478"
+            },
+            {
+              "name": "롯데시네마 도곡",
+              "address": "서울 강남구 남부순환로 2753",
+              "url": "http://place.map.kakao.com/1913617889"
+            },
+            {
+              "name": "모노플렉스 바이 이비스스타일 앰배서더 강남",
+              "address": "서울 강남구 삼성로 431",
+              "url": "http://place.map.kakao.com/1072118783"
+            },
+            {
+              "name": "디아드아너스",
+              "address": "서울 강남구 언주로154길 10",
+              "url": "http://place.map.kakao.com/1665406362"
+            },
+            {
+              "name": "메가박스 강남",
+              "address": "서울 서초구 서초대로77길 3",
+              "url": "http://place.map.kakao.com/10609442"
+            },
+            {
+              "name": "롯데시네마 월드타워",
+              "address": "서울 송파구 올림픽로 300",
+              "url": "http://place.map.kakao.com/25975699"
+            },
+            {
+              "name": "롯데시네마 건대입구",
+              "address": "서울 광진구 아차산로 272",
+              "url": "http://place.map.kakao.com/21304567"
+            },
+            {
+              "name": "CGV 강변",
+              "address": "서울 광진구 광나루로56길 85",
+              "url": "http://place.map.kakao.com/8545875"
+            },
+            {
+              "name": "메가박스 센트럴",
+              "address": "서울 서초구 신반포로 176",
+              "url": "http://place.map.kakao.com/7980397"
+            },
+            {
+              "name": "메가박스 구의이스트폴",
+              "address": "서울 광진구 아차산로 402",
+              "url": "http://place.map.kakao.com/842820182"
+            }
+          ],
+          "evidence": [
+            {
+              "id": "attempt-0-call-0",
+              "tool": "get_box_office",
+              "arguments": {
+                "target_date": "2026-11-21"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "requested_date": "2026-11-21",
+                  "queried_date": "2026-11-18",
+                  "movies": [
+                    {
+                      "movie_code": "20247221",
+                      "title": "폭설"
+                    },
+                    {
+                      "movie_code": "20268264",
+                      "title": "임영웅ㅣ아임 히어로 더 스타디움 2"
+                    },
+                    {
+                      "movie_code": "20267121",
+                      "title": "헝거게임 50번째 추첨의 날"
+                    },
+                    {
+                      "movie_code": "20264957",
+                      "title": "폴2: 데드포인트"
+                    },
+                    {
+                      "movie_code": "20261807",
+                      "title": "극장판 치이카와: 인어 섬의 비밀"
+                    },
+                    {
+                      "movie_code": "20167904",
+                      "title": "라라랜드"
+                    },
+                    {
+                      "movie_code": "20259894",
+                      "title": "최종면접"
+                    },
+                    {
+                      "movie_code": "20265321",
+                      "title": "아름다운 초저녁달"
+                    },
+                    {
+                      "movie_code": "20267697",
+                      "title": "명탐정 코난: 30호 살인 사건"
+                    },
+                    {
+                      "movie_code": "20267412",
+                      "title": "극장판 마법소녀 마도카☆마기카〈발푸르기스의 회천〉"
+                    }
+                  ],
+                  "date_notice": "요청일(2026-11-21)의 집계 대신 2026-11-18 박스오피스를 조회했습니다. 요청일 관람 후보를 추정하는 데 사용한 자료입니다."
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-1",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20247221"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20247221",
+                  "title": "폭설",
+                  "runtime_minutes": 88,
+                  "genres": [
+                    "미스터리",
+                    "드라마"
+                  ],
+                  "age_rating": "15세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-2",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20268264"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20268264",
+                  "title": "임영웅ㅣ아임 히어로 더 스타디움 2",
+                  "runtime_minutes": 144,
+                  "genres": [
+                    "공연"
+                  ],
+                  "age_rating": "전체관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-3",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20267121"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20267121",
+                  "title": "헝거게임 50번째 추첨의 날",
+                  "runtime_minutes": 158,
+                  "genres": [
+                    "액션",
+                    "스릴러",
+                    "어드벤처"
+                  ],
+                  "age_rating": "15세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-4",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20264957"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20264957",
+                  "title": "폴2: 데드포인트",
+                  "runtime_minutes": 98,
+                  "genres": [
+                    "스릴러",
+                    "액션"
+                  ],
+                  "age_rating": "15세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-5",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20261807"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20261807",
+                  "title": "극장판 치이카와: 인어 섬의 비밀",
+                  "runtime_minutes": 98,
+                  "genres": [
+                    "애니메이션"
+                  ],
+                  "age_rating": "전체관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-6",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20167904"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20167904",
+                  "title": "라라랜드",
+                  "runtime_minutes": 127,
+                  "genres": [
+                    "드라마",
+                    "뮤지컬",
+                    "멜로/로맨스"
+                  ],
+                  "age_rating": "12세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-7",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20259894"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20259894",
+                  "title": "최종면접",
+                  "runtime_minutes": 107,
+                  "genres": [
+                    "미스터리"
+                  ],
+                  "age_rating": "15세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-8",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20265321"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20265321",
+                  "title": "아름다운 초저녁달",
+                  "runtime_minutes": 118,
+                  "genres": [
+                    "멜로/로맨스"
+                  ],
+                  "age_rating": "12세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-9",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20267697"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20267697",
+                  "title": "명탐정 코난: 30호 살인 사건",
+                  "runtime_minutes": 93,
+                  "genres": [
+                    "애니메이션",
+                    "액션",
+                    "미스터리"
+                  ],
+                  "age_rating": "12세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-10",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20267412"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20267412",
+                  "title": "극장판 마법소녀 마도카☆마기카〈발푸르기스의 회천〉",
+                  "runtime_minutes": 119,
+                  "genres": [
+                    "애니메이션"
+                  ],
+                  "age_rating": "15세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-11",
+              "tool": "search_theaters",
+              "arguments": {
+                "region": "강남"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "theaters": [
+                    {
+                      "name": "CGV 강남",
+                      "address": "서울 강남구 강남대로 438",
+                      "url": "http://place.map.kakao.com/10811159"
+                    },
+                    {
+                      "name": "메가박스 코엑스",
+                      "address": "서울 강남구 영동대로 513",
+                      "url": "http://place.map.kakao.com/7877178"
+                    },
+                    {
+                      "name": "CGV 청담씨네시티",
+                      "address": "서울 강남구 도산대로 323",
+                      "url": "http://place.map.kakao.com/14718298"
+                    },
+                    {
+                      "name": "CGV씨네드쉐프 압구정",
+                      "address": "서울 강남구 압구정로30길 45",
+                      "url": "http://place.map.kakao.com/7973004"
+                    },
+                    {
+                      "name": "CGV 압구정 본관",
+                      "address": "서울 강남구 논현로 848",
+                      "url": "http://place.map.kakao.com/1960427056"
+                    },
+                    {
+                      "name": "CGV 압구정",
+                      "address": "서울 강남구 압구정로30길 45",
+                      "url": "http://place.map.kakao.com/2017438478"
+                    },
+                    {
+                      "name": "롯데시네마 도곡",
+                      "address": "서울 강남구 남부순환로 2753",
+                      "url": "http://place.map.kakao.com/1913617889"
+                    },
+                    {
+                      "name": "모노플렉스 바이 이비스스타일 앰배서더 강남",
+                      "address": "서울 강남구 삼성로 431",
+                      "url": "http://place.map.kakao.com/1072118783"
+                    },
+                    {
+                      "name": "디아드아너스",
+                      "address": "서울 강남구 언주로154길 10",
+                      "url": "http://place.map.kakao.com/1665406362"
+                    },
+                    {
+                      "name": "메가박스 강남",
+                      "address": "서울 서초구 서초대로77길 3",
+                      "url": "http://place.map.kakao.com/10609442"
+                    },
+                    {
+                      "name": "롯데시네마 월드타워",
+                      "address": "서울 송파구 올림픽로 300",
+                      "url": "http://place.map.kakao.com/25975699"
+                    },
+                    {
+                      "name": "롯데시네마 건대입구",
+                      "address": "서울 광진구 아차산로 272",
+                      "url": "http://place.map.kakao.com/21304567"
+                    },
+                    {
+                      "name": "CGV 강변",
+                      "address": "서울 광진구 광나루로56길 85",
+                      "url": "http://place.map.kakao.com/8545875"
+                    },
+                    {
+                      "name": "메가박스 센트럴",
+                      "address": "서울 서초구 신반포로 176",
+                      "url": "http://place.map.kakao.com/7980397"
+                    },
+                    {
+                      "name": "메가박스 구의이스트폴",
+                      "address": "서울 광진구 아차산로 402",
+                      "url": "http://place.map.kakao.com/842820182"
+                    }
+                  ]
+                }
+              },
+              "reused": false
+            }
+          ],
+          "clarification_questions": [],
+          "notices": [
+            "요청일(2026-11-21)의 집계 대신 2026-11-18 박스오피스를 조회했습니다. 요청일 관람 후보를 추정하는 데 사용한 자료입니다.",
+            "필요 시간은 KOBIS 러닝타임만 사용한다. 광고·이동 시간은 포함하지 않는다. 종료 상한과 같은 시각에 끝나는 경우 충족으로 계산한다. 계산 시각은 사용자 입력에 따른 기준이며 실제 상영 일정은 별도 확인이 필요하다.",
+            "영화 후보·상세정보 출처는 영화진흥위원회 KOBIS 통합전산망 오픈 API이며, 영화관 위치 출처는 카카오 로컬 API입니다.",
+            "영화관 정보는 위치 안내입니다. 추천 영화의 해당 영화관 상영 여부와 실제 시간표를 확인해 주세요."
+          ],
+          "replan_count": 0
+        }
+      },
+      "analysis": {
+        "intent": "plan",
+        "basis": {
+          "viewing_date": "2026-11-21",
+          "preferred_time": "15:00"
+        },
+        "preferences": {
+          "region": "강남",
+          "genres": [],
+          "movie_title": null,
+          "budget_krw": null
+        },
+        "constraints": {
+          "earliest_start": "15:00",
+          "finish_by": "19:00",
+          "max_budget_krw": null,
+          "other_conditions": []
+        },
+        "clarification_questions": [],
+        "reason": "지정한 날짜와 시간대(오후 3시 이후~7시 전) 및 지역(강남) 조건으로 영화 추천을 요청했으므로 계획 의도에 해당합니다."
+      }
+    },
+    "followup_graph": {
+      "trace": [
+        "analyze",
+        "plan",
+        "execute",
+        "judge",
+        "respond"
+      ],
+      "result": {
+        "ok": true,
+        "data": {
+          "status": "satisfied",
+          "message": "입력한 제약을 충족하는 영화 후보 10편을 찾았습니다.",
+          "recommendations": [
+            {
+              "movie_code": "20247221",
+              "title": "폭설",
+              "status": "satisfied",
+              "runtime_minutes": 88,
+              "calculated_start": "2026-11-21T15:00:00",
+              "calculated_finish": "2026-11-21T16:28:00",
+              "latest_start": "2026-11-21T17:32:00",
+              "time_fits": true,
+              "reasons": [
+                "입력한 시작 기준과 종료 상한 사이에 러닝타임이 들어갑니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-0-call-0",
+                "attempt-0-call-1"
+              ],
+              "genres": [
+                "미스터리",
+                "드라마"
+              ],
+              "age_rating": "15세이상관람가"
+            },
+            {
+              "movie_code": "20268264",
+              "title": "임영웅ㅣ아임 히어로 더 스타디움 2",
+              "status": "satisfied",
+              "runtime_minutes": 144,
+              "calculated_start": "2026-11-21T15:00:00",
+              "calculated_finish": "2026-11-21T17:24:00",
+              "latest_start": "2026-11-21T16:36:00",
+              "time_fits": true,
+              "reasons": [
+                "입력한 시작 기준과 종료 상한 사이에 러닝타임이 들어갑니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-0-call-0",
+                "attempt-0-call-2"
+              ],
+              "genres": [
+                "공연"
+              ],
+              "age_rating": "전체관람가"
+            },
+            {
+              "movie_code": "20267121",
+              "title": "헝거게임 50번째 추첨의 날",
+              "status": "satisfied",
+              "runtime_minutes": 158,
+              "calculated_start": "2026-11-21T15:00:00",
+              "calculated_finish": "2026-11-21T17:38:00",
+              "latest_start": "2026-11-21T16:22:00",
+              "time_fits": true,
+              "reasons": [
+                "입력한 시작 기준과 종료 상한 사이에 러닝타임이 들어갑니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-0-call-0",
+                "attempt-0-call-3"
+              ],
+              "genres": [
+                "액션",
+                "스릴러",
+                "어드벤처"
+              ],
+              "age_rating": "15세이상관람가"
+            },
+            {
+              "movie_code": "20264957",
+              "title": "폴2: 데드포인트",
+              "status": "satisfied",
+              "runtime_minutes": 98,
+              "calculated_start": "2026-11-21T15:00:00",
+              "calculated_finish": "2026-11-21T16:38:00",
+              "latest_start": "2026-11-21T17:22:00",
+              "time_fits": true,
+              "reasons": [
+                "입력한 시작 기준과 종료 상한 사이에 러닝타임이 들어갑니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-0-call-0",
+                "attempt-0-call-4"
+              ],
+              "genres": [
+                "스릴러",
+                "액션"
+              ],
+              "age_rating": "15세이상관람가"
+            },
+            {
+              "movie_code": "20261807",
+              "title": "극장판 치이카와: 인어 섬의 비밀",
+              "status": "satisfied",
+              "runtime_minutes": 98,
+              "calculated_start": "2026-11-21T15:00:00",
+              "calculated_finish": "2026-11-21T16:38:00",
+              "latest_start": "2026-11-21T17:22:00",
+              "time_fits": true,
+              "reasons": [
+                "입력한 시작 기준과 종료 상한 사이에 러닝타임이 들어갑니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-0-call-0",
+                "attempt-0-call-5"
+              ],
+              "genres": [
+                "애니메이션"
+              ],
+              "age_rating": "전체관람가"
+            },
+            {
+              "movie_code": "20167904",
+              "title": "라라랜드",
+              "status": "satisfied",
+              "runtime_minutes": 127,
+              "calculated_start": "2026-11-21T15:00:00",
+              "calculated_finish": "2026-11-21T17:07:00",
+              "latest_start": "2026-11-21T16:53:00",
+              "time_fits": true,
+              "reasons": [
+                "입력한 시작 기준과 종료 상한 사이에 러닝타임이 들어갑니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-0-call-0",
+                "attempt-0-call-6"
+              ],
+              "genres": [
+                "드라마",
+                "뮤지컬",
+                "멜로/로맨스"
+              ],
+              "age_rating": "12세이상관람가"
+            },
+            {
+              "movie_code": "20259894",
+              "title": "최종면접",
+              "status": "satisfied",
+              "runtime_minutes": 107,
+              "calculated_start": "2026-11-21T15:00:00",
+              "calculated_finish": "2026-11-21T16:47:00",
+              "latest_start": "2026-11-21T17:13:00",
+              "time_fits": true,
+              "reasons": [
+                "입력한 시작 기준과 종료 상한 사이에 러닝타임이 들어갑니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-0-call-0",
+                "attempt-0-call-7"
+              ],
+              "genres": [
+                "미스터리"
+              ],
+              "age_rating": "15세이상관람가"
+            },
+            {
+              "movie_code": "20265321",
+              "title": "아름다운 초저녁달",
+              "status": "satisfied",
+              "runtime_minutes": 118,
+              "calculated_start": "2026-11-21T15:00:00",
+              "calculated_finish": "2026-11-21T16:58:00",
+              "latest_start": "2026-11-21T17:02:00",
+              "time_fits": true,
+              "reasons": [
+                "입력한 시작 기준과 종료 상한 사이에 러닝타임이 들어갑니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-0-call-0",
+                "attempt-0-call-8"
+              ],
+              "genres": [
+                "멜로/로맨스"
+              ],
+              "age_rating": "12세이상관람가"
+            },
+            {
+              "movie_code": "20267697",
+              "title": "명탐정 코난: 30호 살인 사건",
+              "status": "satisfied",
+              "runtime_minutes": 93,
+              "calculated_start": "2026-11-21T15:00:00",
+              "calculated_finish": "2026-11-21T16:33:00",
+              "latest_start": "2026-11-21T17:27:00",
+              "time_fits": true,
+              "reasons": [
+                "입력한 시작 기준과 종료 상한 사이에 러닝타임이 들어갑니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-0-call-0",
+                "attempt-0-call-9"
+              ],
+              "genres": [
+                "애니메이션",
+                "액션",
+                "미스터리"
+              ],
+              "age_rating": "12세이상관람가"
+            },
+            {
+              "movie_code": "20267412",
+              "title": "극장판 마법소녀 마도카☆마기카〈발푸르기스의 회천〉",
+              "status": "satisfied",
+              "runtime_minutes": 119,
+              "calculated_start": "2026-11-21T15:00:00",
+              "calculated_finish": "2026-11-21T16:59:00",
+              "latest_start": "2026-11-21T17:01:00",
+              "time_fits": true,
+              "reasons": [
+                "입력한 시작 기준과 종료 상한 사이에 러닝타임이 들어갑니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-0-call-0",
+                "attempt-0-call-10"
+              ],
+              "genres": [
+                "애니메이션"
+              ],
+              "age_rating": "15세이상관람가"
+            }
+          ],
+          "excluded": [],
+          "pending": [],
+          "theaters": [
+            {
+              "name": "롯데시네마 홍대입구",
+              "address": "서울 마포구 양화로 176",
+              "url": "http://place.map.kakao.com/7856282"
+            },
+            {
+              "name": "CGV 홍대",
+              "address": "서울 마포구 양화로 153",
+              "url": "http://place.map.kakao.com/25540042"
+            },
+            {
+              "name": "KT&G 상상마당 시네마",
+              "address": "서울 마포구 어울마당로 65",
+              "url": "http://place.map.kakao.com/21059836"
+            },
+            {
+              "name": "메가박스 홍대",
+              "address": "서울 마포구 양화로 147",
+              "url": "http://place.map.kakao.com/1365253252"
+            },
+            {
+              "name": "CGV 연남",
+              "address": "서울 마포구 양화로 186",
+              "url": "http://place.map.kakao.com/1066689336"
+            },
+            {
+              "name": "CGV 신촌아트레온",
+              "address": "서울 서대문구 신촌로 129",
+              "url": "http://place.map.kakao.com/20126041"
+            },
+            {
+              "name": "인디스페이스",
+              "address": "서울 마포구 양화로 176",
+              "url": "http://place.map.kakao.com/17532139"
+            },
+            {
+              "name": "베스트슬립시네마 앳 라이즈",
+              "address": "서울 마포구 양화로 130",
+              "url": "http://place.map.kakao.com/1521593624"
+            },
+            {
+              "name": "라이카시네마",
+              "address": "서울 서대문구 연희로8길 18",
+              "url": "http://place.map.kakao.com/584284"
+            }
+          ],
+          "evidence": [
+            {
+              "id": "attempt-0-call-0",
+              "tool": "get_box_office",
+              "arguments": {
+                "target_date": "2026-11-21"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "requested_date": "2026-11-21",
+                  "queried_date": "2026-11-18",
+                  "movies": [
+                    {
+                      "movie_code": "20247221",
+                      "title": "폭설"
+                    },
+                    {
+                      "movie_code": "20268264",
+                      "title": "임영웅ㅣ아임 히어로 더 스타디움 2"
+                    },
+                    {
+                      "movie_code": "20267121",
+                      "title": "헝거게임 50번째 추첨의 날"
+                    },
+                    {
+                      "movie_code": "20264957",
+                      "title": "폴2: 데드포인트"
+                    },
+                    {
+                      "movie_code": "20261807",
+                      "title": "극장판 치이카와: 인어 섬의 비밀"
+                    },
+                    {
+                      "movie_code": "20167904",
+                      "title": "라라랜드"
+                    },
+                    {
+                      "movie_code": "20259894",
+                      "title": "최종면접"
+                    },
+                    {
+                      "movie_code": "20265321",
+                      "title": "아름다운 초저녁달"
+                    },
+                    {
+                      "movie_code": "20267697",
+                      "title": "명탐정 코난: 30호 살인 사건"
+                    },
+                    {
+                      "movie_code": "20267412",
+                      "title": "극장판 마법소녀 마도카☆마기카〈발푸르기스의 회천〉"
+                    }
+                  ],
+                  "date_notice": "요청일(2026-11-21)의 집계 대신 2026-11-18 박스오피스를 조회했습니다. 요청일 관람 후보를 추정하는 데 사용한 자료입니다."
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-1",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20247221"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20247221",
+                  "title": "폭설",
+                  "runtime_minutes": 88,
+                  "genres": [
+                    "미스터리",
+                    "드라마"
+                  ],
+                  "age_rating": "15세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-2",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20268264"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20268264",
+                  "title": "임영웅ㅣ아임 히어로 더 스타디움 2",
+                  "runtime_minutes": 144,
+                  "genres": [
+                    "공연"
+                  ],
+                  "age_rating": "전체관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-3",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20267121"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20267121",
+                  "title": "헝거게임 50번째 추첨의 날",
+                  "runtime_minutes": 158,
+                  "genres": [
+                    "액션",
+                    "스릴러",
+                    "어드벤처"
+                  ],
+                  "age_rating": "15세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-4",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20264957"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20264957",
+                  "title": "폴2: 데드포인트",
+                  "runtime_minutes": 98,
+                  "genres": [
+                    "스릴러",
+                    "액션"
+                  ],
+                  "age_rating": "15세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-5",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20261807"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20261807",
+                  "title": "극장판 치이카와: 인어 섬의 비밀",
+                  "runtime_minutes": 98,
+                  "genres": [
+                    "애니메이션"
+                  ],
+                  "age_rating": "전체관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-6",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20167904"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20167904",
+                  "title": "라라랜드",
+                  "runtime_minutes": 127,
+                  "genres": [
+                    "드라마",
+                    "뮤지컬",
+                    "멜로/로맨스"
+                  ],
+                  "age_rating": "12세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-7",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20259894"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20259894",
+                  "title": "최종면접",
+                  "runtime_minutes": 107,
+                  "genres": [
+                    "미스터리"
+                  ],
+                  "age_rating": "15세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-8",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20265321"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20265321",
+                  "title": "아름다운 초저녁달",
+                  "runtime_minutes": 118,
+                  "genres": [
+                    "멜로/로맨스"
+                  ],
+                  "age_rating": "12세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-9",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20267697"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20267697",
+                  "title": "명탐정 코난: 30호 살인 사건",
+                  "runtime_minutes": 93,
+                  "genres": [
+                    "애니메이션",
+                    "액션",
+                    "미스터리"
+                  ],
+                  "age_rating": "12세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-10",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20267412"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20267412",
+                  "title": "극장판 마법소녀 마도카☆마기카〈발푸르기스의 회천〉",
+                  "runtime_minutes": 119,
+                  "genres": [
+                    "애니메이션"
+                  ],
+                  "age_rating": "15세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-11",
+              "tool": "search_theaters",
+              "arguments": {
+                "region": "홍대"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "theaters": [
+                    {
+                      "name": "롯데시네마 홍대입구",
+                      "address": "서울 마포구 양화로 176",
+                      "url": "http://place.map.kakao.com/7856282"
+                    },
+                    {
+                      "name": "CGV 홍대",
+                      "address": "서울 마포구 양화로 153",
+                      "url": "http://place.map.kakao.com/25540042"
+                    },
+                    {
+                      "name": "KT&G 상상마당 시네마",
+                      "address": "서울 마포구 어울마당로 65",
+                      "url": "http://place.map.kakao.com/21059836"
+                    },
+                    {
+                      "name": "메가박스 홍대",
+                      "address": "서울 마포구 양화로 147",
+                      "url": "http://place.map.kakao.com/1365253252"
+                    },
+                    {
+                      "name": "CGV 연남",
+                      "address": "서울 마포구 양화로 186",
+                      "url": "http://place.map.kakao.com/1066689336"
+                    },
+                    {
+                      "name": "CGV 신촌아트레온",
+                      "address": "서울 서대문구 신촌로 129",
+                      "url": "http://place.map.kakao.com/20126041"
+                    },
+                    {
+                      "name": "인디스페이스",
+                      "address": "서울 마포구 양화로 176",
+                      "url": "http://place.map.kakao.com/17532139"
+                    },
+                    {
+                      "name": "베스트슬립시네마 앳 라이즈",
+                      "address": "서울 마포구 양화로 130",
+                      "url": "http://place.map.kakao.com/1521593624"
+                    },
+                    {
+                      "name": "라이카시네마",
+                      "address": "서울 서대문구 연희로8길 18",
+                      "url": "http://place.map.kakao.com/584284"
+                    }
+                  ]
+                }
+              },
+              "reused": false
+            }
+          ],
+          "clarification_questions": [],
+          "notices": [
+            "요청일(2026-11-21)의 집계 대신 2026-11-18 박스오피스를 조회했습니다. 요청일 관람 후보를 추정하는 데 사용한 자료입니다.",
+            "필요 시간은 KOBIS 러닝타임만 사용한다. 광고·이동 시간은 포함하지 않는다. 종료 상한과 같은 시각에 끝나는 경우 충족으로 계산한다. 계산 시각은 사용자 입력에 따른 기준이며 실제 상영 일정은 별도 확인이 필요하다.",
+            "영화 후보·상세정보 출처는 영화진흥위원회 KOBIS 통합전산망 오픈 API이며, 영화관 위치 출처는 카카오 로컬 API입니다.",
+            "영화관 정보는 위치 안내입니다. 추천 영화의 해당 영화관 상영 여부와 실제 시간표를 확인해 주세요."
+          ],
+          "replan_count": 0
+        }
+      },
+      "analysis": {
+        "intent": "plan",
+        "basis": {
+          "viewing_date": "2026-11-21",
+          "preferred_time": "15:00"
+        },
+        "preferences": {
+          "region": "홍대",
+          "genres": [],
+          "movie_title": null,
+          "budget_krw": null
+        },
+        "constraints": {
+          "earliest_start": "15:00",
+          "finish_by": "19:00",
+          "max_budget_krw": null,
+          "other_conditions": []
+        },
+        "clarification_questions": [],
+        "reason": "이전과 동일하게 2026-11-21 오후 3시 이후~7시 전 조건을 유지하고, 지역 선호만 강남에서 홍대로 변경해 영화 추천(계획)을 요청했기 때문입니다."
+      }
+    },
+    "replan_graph": {
+      "trace": [
+        "analyze",
+        "plan",
+        "execute",
+        "judge",
+        "plan",
+        "execute",
+        "judge",
+        "respond"
+      ],
+      "result": {
+        "ok": true,
+        "data": {
+          "status": "limit_reached",
+          "message": "재계획 상한에 도달했습니다. 시간 제약 조정을 검토해 주세요.",
+          "recommendations": [],
+          "excluded": [
+            {
+              "movie_code": "20247221",
+              "title": "폭설",
+              "status": "unsatisfied",
+              "runtime_minutes": 88,
+              "calculated_start": "2026-11-20T15:00:00",
+              "calculated_finish": "2026-11-20T16:28:00",
+              "latest_start": "2026-11-20T13:33:00",
+              "time_fits": false,
+              "reasons": [
+                "시작 기준 시각에 러닝타임을 더하면 종료 상한을 초과합니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-0-call-0",
+                "attempt-0-call-1"
+              ],
+              "genres": [
+                "미스터리",
+                "드라마"
+              ],
+              "age_rating": "15세이상관람가"
+            },
+            {
+              "movie_code": "20268264",
+              "title": "임영웅ㅣ아임 히어로 더 스타디움 2",
+              "status": "unsatisfied",
+              "runtime_minutes": 144,
+              "calculated_start": "2026-11-20T15:00:00",
+              "calculated_finish": "2026-11-20T17:24:00",
+              "latest_start": "2026-11-20T12:37:00",
+              "time_fits": false,
+              "reasons": [
+                "시작 기준 시각에 러닝타임을 더하면 종료 상한을 초과합니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-0-call-0",
+                "attempt-0-call-2"
+              ],
+              "genres": [
+                "공연"
+              ],
+              "age_rating": "전체관람가"
+            },
+            {
+              "movie_code": "20267121",
+              "title": "헝거게임 50번째 추첨의 날",
+              "status": "unsatisfied",
+              "runtime_minutes": 158,
+              "calculated_start": "2026-11-20T15:00:00",
+              "calculated_finish": "2026-11-20T17:38:00",
+              "latest_start": "2026-11-20T12:23:00",
+              "time_fits": false,
+              "reasons": [
+                "시작 기준 시각에 러닝타임을 더하면 종료 상한을 초과합니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-0-call-0",
+                "attempt-0-call-3"
+              ],
+              "genres": [
+                "액션",
+                "스릴러",
+                "어드벤처"
+              ],
+              "age_rating": "15세이상관람가"
+            },
+            {
+              "movie_code": "20264957",
+              "title": "폴2: 데드포인트",
+              "status": "unsatisfied",
+              "runtime_minutes": 98,
+              "calculated_start": "2026-11-20T15:00:00",
+              "calculated_finish": "2026-11-20T16:38:00",
+              "latest_start": "2026-11-20T13:23:00",
+              "time_fits": false,
+              "reasons": [
+                "시작 기준 시각에 러닝타임을 더하면 종료 상한을 초과합니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-1-call-0",
+                "attempt-1-call-1"
+              ],
+              "genres": [
+                "스릴러",
+                "액션"
+              ],
+              "age_rating": "15세이상관람가"
+            },
+            {
+              "movie_code": "20261807",
+              "title": "극장판 치이카와: 인어 섬의 비밀",
+              "status": "unsatisfied",
+              "runtime_minutes": 98,
+              "calculated_start": "2026-11-20T15:00:00",
+              "calculated_finish": "2026-11-20T16:38:00",
+              "latest_start": "2026-11-20T13:23:00",
+              "time_fits": false,
+              "reasons": [
+                "시작 기준 시각에 러닝타임을 더하면 종료 상한을 초과합니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-1-call-0",
+                "attempt-1-call-3"
+              ],
+              "genres": [
+                "애니메이션"
+              ],
+              "age_rating": "전체관람가"
+            },
+            {
+              "movie_code": "20167904",
+              "title": "라라랜드",
+              "status": "unsatisfied",
+              "runtime_minutes": 127,
+              "calculated_start": "2026-11-20T15:00:00",
+              "calculated_finish": "2026-11-20T17:07:00",
+              "latest_start": "2026-11-20T12:54:00",
+              "time_fits": false,
+              "reasons": [
+                "시작 기준 시각에 러닝타임을 더하면 종료 상한을 초과합니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-1-call-0",
+                "attempt-1-call-4"
+              ],
+              "genres": [
+                "드라마",
+                "뮤지컬",
+                "멜로/로맨스"
+              ],
+              "age_rating": "12세이상관람가"
+            },
+            {
+              "movie_code": "20259894",
+              "title": "최종면접",
+              "status": "unsatisfied",
+              "runtime_minutes": 107,
+              "calculated_start": "2026-11-20T15:00:00",
+              "calculated_finish": "2026-11-20T16:47:00",
+              "latest_start": "2026-11-20T13:14:00",
+              "time_fits": false,
+              "reasons": [
+                "시작 기준 시각에 러닝타임을 더하면 종료 상한을 초과합니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-1-call-0",
+                "attempt-1-call-2"
+              ],
+              "genres": [
+                "미스터리"
+              ],
+              "age_rating": "15세이상관람가"
+            },
+            {
+              "movie_code": "20265321",
+              "title": "아름다운 초저녁달",
+              "status": "unsatisfied",
+              "runtime_minutes": 118,
+              "calculated_start": "2026-11-20T15:00:00",
+              "calculated_finish": "2026-11-20T16:58:00",
+              "latest_start": "2026-11-20T13:03:00",
+              "time_fits": false,
+              "reasons": [
+                "시작 기준 시각에 러닝타임을 더하면 종료 상한을 초과합니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-0-call-0",
+                "attempt-0-call-8"
+              ],
+              "genres": [
+                "멜로/로맨스"
+              ],
+              "age_rating": "12세이상관람가"
+            },
+            {
+              "movie_code": "20267697",
+              "title": "명탐정 코난: 30호 살인 사건",
+              "status": "unsatisfied",
+              "runtime_minutes": 93,
+              "calculated_start": "2026-11-20T15:00:00",
+              "calculated_finish": "2026-11-20T16:33:00",
+              "latest_start": "2026-11-20T13:28:00",
+              "time_fits": false,
+              "reasons": [
+                "시작 기준 시각에 러닝타임을 더하면 종료 상한을 초과합니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-1-call-0",
+                "attempt-1-call-7"
+              ],
+              "genres": [
+                "애니메이션",
+                "액션",
+                "미스터리"
+              ],
+              "age_rating": "12세이상관람가"
+            },
+            {
+              "movie_code": "20267412",
+              "title": "극장판 마법소녀 마도카☆마기카〈발푸르기스의 회천〉",
+              "status": "unsatisfied",
+              "runtime_minutes": 119,
+              "calculated_start": "2026-11-20T15:00:00",
+              "calculated_finish": "2026-11-20T16:59:00",
+              "latest_start": "2026-11-20T13:02:00",
+              "time_fits": false,
+              "reasons": [
+                "시작 기준 시각에 러닝타임을 더하면 종료 상한을 초과합니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-0-call-0",
+                "attempt-0-call-10"
+              ],
+              "genres": [
+                "애니메이션"
+              ],
+              "age_rating": "15세이상관람가"
+            },
+            {
+              "movie_code": "20264498",
+              "title": "하트 오브 비스트",
+              "status": "unsatisfied",
+              "runtime_minutes": 101,
+              "calculated_start": "2026-11-20T15:00:00",
+              "calculated_finish": "2026-11-20T16:41:00",
+              "latest_start": "2026-11-20T13:20:00",
+              "time_fits": false,
+              "reasons": [
+                "시작 기준 시각에 러닝타임을 더하면 종료 상한을 초과합니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-1-call-0",
+                "attempt-1-call-5"
+              ],
+              "genres": [
+                "드라마",
+                "액션"
+              ],
+              "age_rating": "12세이상관람가"
+            },
+            {
+              "movie_code": "20210087",
+              "title": "듄",
+              "status": "unsatisfied",
+              "runtime_minutes": 155,
+              "calculated_start": "2026-11-20T15:00:00",
+              "calculated_finish": "2026-11-20T17:35:00",
+              "latest_start": "2026-11-20T12:26:00",
+              "time_fits": false,
+              "reasons": [
+                "시작 기준 시각에 러닝타임을 더하면 종료 상한을 초과합니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-1-call-0",
+                "attempt-1-call-6"
+              ],
+              "genres": [
+                "SF"
+              ],
+              "age_rating": "12세이상관람가"
+            },
+            {
+              "movie_code": "20265410",
+              "title": "아더 마미",
+              "status": "unsatisfied",
+              "runtime_minutes": 92,
+              "calculated_start": "2026-11-20T15:00:00",
+              "calculated_finish": "2026-11-20T16:32:00",
+              "latest_start": "2026-11-20T13:29:00",
+              "time_fits": false,
+              "reasons": [
+                "시작 기준 시각에 러닝타임을 더하면 종료 상한을 초과합니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-1-call-0",
+                "attempt-1-call-8"
+              ],
+              "genres": [
+                "공포(호러)"
+              ],
+              "age_rating": "15세이상관람가"
+            },
+            {
+              "movie_code": "20265420",
+              "title": "스크루지: 크리스마스 캐럴",
+              "status": "unsatisfied",
+              "runtime_minutes": 115,
+              "calculated_start": "2026-11-20T15:00:00",
+              "calculated_finish": "2026-11-20T16:55:00",
+              "latest_start": "2026-11-20T13:06:00",
+              "time_fits": false,
+              "reasons": [
+                "시작 기준 시각에 러닝타임을 더하면 종료 상한을 초과합니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-1-call-0",
+                "attempt-1-call-9"
+              ],
+              "genres": [
+                "드라마",
+                "판타지",
+                "스릴러"
+              ],
+              "age_rating": "12세이상관람가"
+            },
+            {
+              "movie_code": "20255110",
+              "title": "호루몽",
+              "status": "unsatisfied",
+              "runtime_minutes": 100,
+              "calculated_start": "2026-11-20T15:00:00",
+              "calculated_finish": "2026-11-20T16:40:00",
+              "latest_start": "2026-11-20T13:21:00",
+              "time_fits": false,
+              "reasons": [
+                "시작 기준 시각에 러닝타임을 더하면 종료 상한을 초과합니다."
+              ],
+              "unresolved_constraints": [],
+              "evidence_ids": [
+                "attempt-1-call-0",
+                "attempt-1-call-10"
+              ],
+              "genres": [
+                "다큐멘터리"
+              ],
+              "age_rating": "15세이상관람가"
+            }
+          ],
+          "pending": [],
+          "theaters": [
+            {
+              "name": "CGV 강남",
+              "address": "서울 강남구 강남대로 438",
+              "url": "http://place.map.kakao.com/10811159"
+            },
+            {
+              "name": "메가박스 코엑스",
+              "address": "서울 강남구 영동대로 513",
+              "url": "http://place.map.kakao.com/7877178"
+            },
+            {
+              "name": "CGV 청담씨네시티",
+              "address": "서울 강남구 도산대로 323",
+              "url": "http://place.map.kakao.com/14718298"
+            },
+            {
+              "name": "CGV씨네드쉐프 압구정",
+              "address": "서울 강남구 압구정로30길 45",
+              "url": "http://place.map.kakao.com/7973004"
+            },
+            {
+              "name": "CGV 압구정 본관",
+              "address": "서울 강남구 논현로 848",
+              "url": "http://place.map.kakao.com/1960427056"
+            },
+            {
+              "name": "CGV 압구정",
+              "address": "서울 강남구 압구정로30길 45",
+              "url": "http://place.map.kakao.com/2017438478"
+            },
+            {
+              "name": "롯데시네마 도곡",
+              "address": "서울 강남구 남부순환로 2753",
+              "url": "http://place.map.kakao.com/1913617889"
+            },
+            {
+              "name": "모노플렉스 바이 이비스스타일 앰배서더 강남",
+              "address": "서울 강남구 삼성로 431",
+              "url": "http://place.map.kakao.com/1072118783"
+            },
+            {
+              "name": "디아드아너스",
+              "address": "서울 강남구 언주로154길 10",
+              "url": "http://place.map.kakao.com/1665406362"
+            },
+            {
+              "name": "메가박스 강남",
+              "address": "서울 서초구 서초대로77길 3",
+              "url": "http://place.map.kakao.com/10609442"
+            },
+            {
+              "name": "롯데시네마 월드타워",
+              "address": "서울 송파구 올림픽로 300",
+              "url": "http://place.map.kakao.com/25975699"
+            },
+            {
+              "name": "롯데시네마 건대입구",
+              "address": "서울 광진구 아차산로 272",
+              "url": "http://place.map.kakao.com/21304567"
+            },
+            {
+              "name": "CGV 강변",
+              "address": "서울 광진구 광나루로56길 85",
+              "url": "http://place.map.kakao.com/8545875"
+            },
+            {
+              "name": "메가박스 센트럴",
+              "address": "서울 서초구 신반포로 176",
+              "url": "http://place.map.kakao.com/7980397"
+            },
+            {
+              "name": "메가박스 구의이스트폴",
+              "address": "서울 광진구 아차산로 402",
+              "url": "http://place.map.kakao.com/842820182"
+            }
+          ],
+          "evidence": [
+            {
+              "id": "attempt-0-call-0",
+              "tool": "get_box_office",
+              "arguments": {
+                "target_date": "2026-11-20"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "requested_date": "2026-11-20",
+                  "queried_date": "2026-11-18",
+                  "movies": [
+                    {
+                      "movie_code": "20247221",
+                      "title": "폭설"
+                    },
+                    {
+                      "movie_code": "20268264",
+                      "title": "임영웅ㅣ아임 히어로 더 스타디움 2"
+                    },
+                    {
+                      "movie_code": "20267121",
+                      "title": "헝거게임 50번째 추첨의 날"
+                    },
+                    {
+                      "movie_code": "20264957",
+                      "title": "폴2: 데드포인트"
+                    },
+                    {
+                      "movie_code": "20261807",
+                      "title": "극장판 치이카와: 인어 섬의 비밀"
+                    },
+                    {
+                      "movie_code": "20167904",
+                      "title": "라라랜드"
+                    },
+                    {
+                      "movie_code": "20259894",
+                      "title": "최종면접"
+                    },
+                    {
+                      "movie_code": "20265321",
+                      "title": "아름다운 초저녁달"
+                    },
+                    {
+                      "movie_code": "20267697",
+                      "title": "명탐정 코난: 30호 살인 사건"
+                    },
+                    {
+                      "movie_code": "20267412",
+                      "title": "극장판 마법소녀 마도카☆마기카〈발푸르기스의 회천〉"
+                    }
+                  ],
+                  "date_notice": "요청일(2026-11-20)의 집계 대신 2026-11-18 박스오피스를 조회했습니다. 요청일 관람 후보를 추정하는 데 사용한 자료입니다."
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-1",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20247221"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20247221",
+                  "title": "폭설",
+                  "runtime_minutes": 88,
+                  "genres": [
+                    "미스터리",
+                    "드라마"
+                  ],
+                  "age_rating": "15세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-2",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20268264"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20268264",
+                  "title": "임영웅ㅣ아임 히어로 더 스타디움 2",
+                  "runtime_minutes": 144,
+                  "genres": [
+                    "공연"
+                  ],
+                  "age_rating": "전체관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-3",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20267121"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20267121",
+                  "title": "헝거게임 50번째 추첨의 날",
+                  "runtime_minutes": 158,
+                  "genres": [
+                    "액션",
+                    "스릴러",
+                    "어드벤처"
+                  ],
+                  "age_rating": "15세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-4",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20264957"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20264957",
+                  "title": "폴2: 데드포인트",
+                  "runtime_minutes": 98,
+                  "genres": [
+                    "스릴러",
+                    "액션"
+                  ],
+                  "age_rating": "15세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-5",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20261807"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20261807",
+                  "title": "극장판 치이카와: 인어 섬의 비밀",
+                  "runtime_minutes": 98,
+                  "genres": [
+                    "애니메이션"
+                  ],
+                  "age_rating": "전체관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-6",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20167904"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20167904",
+                  "title": "라라랜드",
+                  "runtime_minutes": 127,
+                  "genres": [
+                    "드라마",
+                    "뮤지컬",
+                    "멜로/로맨스"
+                  ],
+                  "age_rating": "12세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-7",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20259894"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20259894",
+                  "title": "최종면접",
+                  "runtime_minutes": 107,
+                  "genres": [
+                    "미스터리"
+                  ],
+                  "age_rating": "15세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-8",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20265321"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20265321",
+                  "title": "아름다운 초저녁달",
+                  "runtime_minutes": 118,
+                  "genres": [
+                    "멜로/로맨스"
+                  ],
+                  "age_rating": "12세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-9",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20267697"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20267697",
+                  "title": "명탐정 코난: 30호 살인 사건",
+                  "runtime_minutes": 93,
+                  "genres": [
+                    "애니메이션",
+                    "액션",
+                    "미스터리"
+                  ],
+                  "age_rating": "12세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-10",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20267412"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20267412",
+                  "title": "극장판 마법소녀 마도카☆마기카〈발푸르기스의 회천〉",
+                  "runtime_minutes": 119,
+                  "genres": [
+                    "애니메이션"
+                  ],
+                  "age_rating": "15세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-0-call-11",
+              "tool": "search_theaters",
+              "arguments": {
+                "region": "강남"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "theaters": [
+                    {
+                      "name": "CGV 강남",
+                      "address": "서울 강남구 강남대로 438",
+                      "url": "http://place.map.kakao.com/10811159"
+                    },
+                    {
+                      "name": "메가박스 코엑스",
+                      "address": "서울 강남구 영동대로 513",
+                      "url": "http://place.map.kakao.com/7877178"
+                    },
+                    {
+                      "name": "CGV 청담씨네시티",
+                      "address": "서울 강남구 도산대로 323",
+                      "url": "http://place.map.kakao.com/14718298"
+                    },
+                    {
+                      "name": "CGV씨네드쉐프 압구정",
+                      "address": "서울 강남구 압구정로30길 45",
+                      "url": "http://place.map.kakao.com/7973004"
+                    },
+                    {
+                      "name": "CGV 압구정 본관",
+                      "address": "서울 강남구 논현로 848",
+                      "url": "http://place.map.kakao.com/1960427056"
+                    },
+                    {
+                      "name": "CGV 압구정",
+                      "address": "서울 강남구 압구정로30길 45",
+                      "url": "http://place.map.kakao.com/2017438478"
+                    },
+                    {
+                      "name": "롯데시네마 도곡",
+                      "address": "서울 강남구 남부순환로 2753",
+                      "url": "http://place.map.kakao.com/1913617889"
+                    },
+                    {
+                      "name": "모노플렉스 바이 이비스스타일 앰배서더 강남",
+                      "address": "서울 강남구 삼성로 431",
+                      "url": "http://place.map.kakao.com/1072118783"
+                    },
+                    {
+                      "name": "디아드아너스",
+                      "address": "서울 강남구 언주로154길 10",
+                      "url": "http://place.map.kakao.com/1665406362"
+                    },
+                    {
+                      "name": "메가박스 강남",
+                      "address": "서울 서초구 서초대로77길 3",
+                      "url": "http://place.map.kakao.com/10609442"
+                    },
+                    {
+                      "name": "롯데시네마 월드타워",
+                      "address": "서울 송파구 올림픽로 300",
+                      "url": "http://place.map.kakao.com/25975699"
+                    },
+                    {
+                      "name": "롯데시네마 건대입구",
+                      "address": "서울 광진구 아차산로 272",
+                      "url": "http://place.map.kakao.com/21304567"
+                    },
+                    {
+                      "name": "CGV 강변",
+                      "address": "서울 광진구 광나루로56길 85",
+                      "url": "http://place.map.kakao.com/8545875"
+                    },
+                    {
+                      "name": "메가박스 센트럴",
+                      "address": "서울 서초구 신반포로 176",
+                      "url": "http://place.map.kakao.com/7980397"
+                    },
+                    {
+                      "name": "메가박스 구의이스트폴",
+                      "address": "서울 광진구 아차산로 402",
+                      "url": "http://place.map.kakao.com/842820182"
+                    }
+                  ]
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-1-call-0",
+              "tool": "get_box_office",
+              "arguments": {
+                "target_date": "2026-11-17"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "requested_date": "2026-11-17",
+                  "queried_date": "2026-11-17",
+                  "movies": [
+                    {
+                      "movie_code": "20264957",
+                      "title": "폴2: 데드포인트"
+                    },
+                    {
+                      "movie_code": "20259894",
+                      "title": "최종면접"
+                    },
+                    {
+                      "movie_code": "20261807",
+                      "title": "극장판 치이카와: 인어 섬의 비밀"
+                    },
+                    {
+                      "movie_code": "20167904",
+                      "title": "라라랜드"
+                    },
+                    {
+                      "movie_code": "20264498",
+                      "title": "하트 오브 비스트"
+                    },
+                    {
+                      "movie_code": "20210087",
+                      "title": "듄"
+                    },
+                    {
+                      "movie_code": "20267697",
+                      "title": "명탐정 코난: 30호 살인 사건"
+                    },
+                    {
+                      "movie_code": "20265410",
+                      "title": "아더 마미"
+                    },
+                    {
+                      "movie_code": "20265420",
+                      "title": "스크루지: 크리스마스 캐럴"
+                    },
+                    {
+                      "movie_code": "20255110",
+                      "title": "호루몽"
+                    }
+                  ],
+                  "date_notice": null
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-1-call-1",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20264957"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20264957",
+                  "title": "폴2: 데드포인트",
+                  "runtime_minutes": 98,
+                  "genres": [
+                    "스릴러",
+                    "액션"
+                  ],
+                  "age_rating": "15세이상관람가"
+                }
+              },
+              "reused": true
+            },
+            {
+              "id": "attempt-1-call-2",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20259894"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20259894",
+                  "title": "최종면접",
+                  "runtime_minutes": 107,
+                  "genres": [
+                    "미스터리"
+                  ],
+                  "age_rating": "15세이상관람가"
+                }
+              },
+              "reused": true
+            },
+            {
+              "id": "attempt-1-call-3",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20261807"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20261807",
+                  "title": "극장판 치이카와: 인어 섬의 비밀",
+                  "runtime_minutes": 98,
+                  "genres": [
+                    "애니메이션"
+                  ],
+                  "age_rating": "전체관람가"
+                }
+              },
+              "reused": true
+            },
+            {
+              "id": "attempt-1-call-4",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20167904"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20167904",
+                  "title": "라라랜드",
+                  "runtime_minutes": 127,
+                  "genres": [
+                    "드라마",
+                    "뮤지컬",
+                    "멜로/로맨스"
+                  ],
+                  "age_rating": "12세이상관람가"
+                }
+              },
+              "reused": true
+            },
+            {
+              "id": "attempt-1-call-5",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20264498"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20264498",
+                  "title": "하트 오브 비스트",
+                  "runtime_minutes": 101,
+                  "genres": [
+                    "드라마",
+                    "액션"
+                  ],
+                  "age_rating": "12세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-1-call-6",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20210087"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20210087",
+                  "title": "듄",
+                  "runtime_minutes": 155,
+                  "genres": [
+                    "SF"
+                  ],
+                  "age_rating": "12세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-1-call-7",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20267697"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20267697",
+                  "title": "명탐정 코난: 30호 살인 사건",
+                  "runtime_minutes": 93,
+                  "genres": [
+                    "애니메이션",
+                    "액션",
+                    "미스터리"
+                  ],
+                  "age_rating": "12세이상관람가"
+                }
+              },
+              "reused": true
+            },
+            {
+              "id": "attempt-1-call-8",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20265410"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20265410",
+                  "title": "아더 마미",
+                  "runtime_minutes": 92,
+                  "genres": [
+                    "공포(호러)"
+                  ],
+                  "age_rating": "15세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-1-call-9",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20265420"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20265420",
+                  "title": "스크루지: 크리스마스 캐럴",
+                  "runtime_minutes": 115,
+                  "genres": [
+                    "드라마",
+                    "판타지",
+                    "스릴러"
+                  ],
+                  "age_rating": "12세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-1-call-10",
+              "tool": "get_movie_details",
+              "arguments": {
+                "movie_code": "20255110"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "movie_code": "20255110",
+                  "title": "호루몽",
+                  "runtime_minutes": 100,
+                  "genres": [
+                    "다큐멘터리"
+                  ],
+                  "age_rating": "15세이상관람가"
+                }
+              },
+              "reused": false
+            },
+            {
+              "id": "attempt-1-call-11",
+              "tool": "search_theaters",
+              "arguments": {
+                "region": "강남"
+              },
+              "result": {
+                "ok": true,
+                "data": {
+                  "theaters": [
+                    {
+                      "name": "CGV 강남",
+                      "address": "서울 강남구 강남대로 438",
+                      "url": "http://place.map.kakao.com/10811159"
+                    },
+                    {
+                      "name": "메가박스 코엑스",
+                      "address": "서울 강남구 영동대로 513",
+                      "url": "http://place.map.kakao.com/7877178"
+                    },
+                    {
+                      "name": "CGV 청담씨네시티",
+                      "address": "서울 강남구 도산대로 323",
+                      "url": "http://place.map.kakao.com/14718298"
+                    },
+                    {
+                      "name": "CGV씨네드쉐프 압구정",
+                      "address": "서울 강남구 압구정로30길 45",
+                      "url": "http://place.map.kakao.com/7973004"
+                    },
+                    {
+                      "name": "CGV 압구정 본관",
+                      "address": "서울 강남구 논현로 848",
+                      "url": "http://place.map.kakao.com/1960427056"
+                    },
+                    {
+                      "name": "CGV 압구정",
+                      "address": "서울 강남구 압구정로30길 45",
+                      "url": "http://place.map.kakao.com/2017438478"
+                    },
+                    {
+                      "name": "롯데시네마 도곡",
+                      "address": "서울 강남구 남부순환로 2753",
+                      "url": "http://place.map.kakao.com/1913617889"
+                    },
+                    {
+                      "name": "모노플렉스 바이 이비스스타일 앰배서더 강남",
+                      "address": "서울 강남구 삼성로 431",
+                      "url": "http://place.map.kakao.com/1072118783"
+                    },
+                    {
+                      "name": "디아드아너스",
+                      "address": "서울 강남구 언주로154길 10",
+                      "url": "http://place.map.kakao.com/1665406362"
+                    },
+                    {
+                      "name": "메가박스 강남",
+                      "address": "서울 서초구 서초대로77길 3",
+                      "url": "http://place.map.kakao.com/10609442"
+                    },
+                    {
+                      "name": "롯데시네마 월드타워",
+                      "address": "서울 송파구 올림픽로 300",
+                      "url": "http://place.map.kakao.com/25975699"
+                    },
+                    {
+                      "name": "롯데시네마 건대입구",
+                      "address": "서울 광진구 아차산로 272",
+                      "url": "http://place.map.kakao.com/21304567"
+                    },
+                    {
+                      "name": "CGV 강변",
+                      "address": "서울 광진구 광나루로56길 85",
+                      "url": "http://place.map.kakao.com/8545875"
+                    },
+                    {
+                      "name": "메가박스 센트럴",
+                      "address": "서울 서초구 신반포로 176",
+                      "url": "http://place.map.kakao.com/7980397"
+                    },
+                    {
+                      "name": "메가박스 구의이스트폴",
+                      "address": "서울 광진구 아차산로 402",
+                      "url": "http://place.map.kakao.com/842820182"
+                    }
+                  ]
+                }
+              },
+              "reused": true
+            }
+          ],
+          "clarification_questions": [],
+          "notices": [
+            "요청일(2026-11-20)의 집계 대신 2026-11-18 박스오피스를 조회했습니다. 요청일 관람 후보를 추정하는 데 사용한 자료입니다.",
+            "관람 요청일은 2026-11-20이며, 대안 탐색을 위해 2026-11-17 과거 집계로 후보를 추정했습니다. 관람일의 실제 상영 여부는 별도 확인이 필요합니다.",
+            "필요 시간은 KOBIS 러닝타임만 사용한다. 광고·이동 시간은 포함하지 않는다. 종료 상한과 같은 시각에 끝나는 경우 충족으로 계산한다. 계산 시각은 사용자 입력에 따른 기준이며 실제 상영 일정은 별도 확인이 필요하다.",
+            "영화 후보·상세정보 출처는 영화진흥위원회 KOBIS 통합전산망 오픈 API이며, 영화관 위치 출처는 카카오 로컬 API입니다.",
+            "영화관 정보는 위치 안내입니다. 추천 영화의 해당 영화관 상영 여부와 실제 시간표를 확인해 주세요."
+          ],
+          "replan_count": 1
+        }
+      },
+      "analysis": {
+        "intent": "plan",
+        "basis": {
+          "viewing_date": "2026-11-20",
+          "preferred_time": "15:00"
+        },
+        "preferences": {
+          "region": "강남",
+          "genres": [],
+          "movie_title": null,
+          "budget_krw": null
+        },
+        "constraints": {
+          "earliest_start": "15:00",
+          "finish_by": "15:01",
+          "max_budget_krw": null,
+          "other_conditions": []
+        },
+        "clarification_questions": [],
+        "reason": "특정 날짜·지역·시간(시작/종료 제약)이 주어진 영화 관람 계획 요청입니다."
+      }
+    }
+  }
+}

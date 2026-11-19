@@ -2,3 +2,5 @@
 .env.*
 !.env.example
 __pycache__/
+.venv/
+session_memory.sqlite3*
