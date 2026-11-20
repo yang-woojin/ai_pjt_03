@@ -3,11 +3,13 @@
 import json
 from time import perf_counter
 from typing import Literal
+from uuid import uuid4
 
 from pydantic import BaseModel, Field
 
 from planner import ExecutionPlan
 from tools import TOOLS, BoxOfficeData, MovieDetailsData, Theater, fail
+from events import emit
 
 
 class CallRecord(BaseModel):
@@ -67,6 +69,8 @@ def execute_plan(plan: ExecutionPlan | dict, *, cache: dict | None = None) -> Ex
                 reason="선행 작업이 실패하여 입력을 확보하지 못했습니다.",
             ))
             step_success[task.step_id] = False
+            emit("task_skipped", step_id=task.step_id, tool=task.tool,
+                 code="DEPENDENCY_FAILED", reason="선행 작업이 실패하여 입력을 확보하지 못했습니다.")
             continue
 
         arguments_list = [task.arguments]
@@ -80,11 +84,15 @@ def execute_plan(plan: ExecutionPlan | dict, *, cache: dict | None = None) -> Ex
         responses = []
         for arguments in arguments_list:
             start = perf_counter()
+            call_id = str(uuid4())
             cache_key = (task.tool, json.dumps(arguments, sort_keys=True, ensure_ascii=False))
             reused = cache_key in cache
             if reused:
                 response = cache[cache_key]
             else:
+                emit("tool_requested", call_id=call_id, step_id=task.step_id,
+                     tool=task.tool, arguments=arguments)
+                start = perf_counter()
                 try:
                     response = TOOLS[task.tool].run(**arguments)
                 except Exception:
@@ -95,6 +103,9 @@ def execute_plan(plan: ExecutionPlan | dict, *, cache: dict | None = None) -> Ex
                 response=response, elapsed_ms=round((perf_counter() - start) * 1000, 3),
                 reused=reused,
             )
+            emit("tool_reused" if reused else "tool_responded", call_id=call_id,
+                 step_id=task.step_id, tool=task.tool, arguments=arguments,
+                 response=response, elapsed_ms=record.elapsed_ms, reused=reused)
             result.calls.append(record)
             result.results_by_tool.setdefault(task.tool, []).append(record)
             responses.append(response)

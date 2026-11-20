@@ -4,6 +4,8 @@ import argparse
 import json
 import os
 import re
+import sqlite3
+import sys
 from datetime import date, datetime
 from typing import Literal
 
@@ -12,6 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, Validation
 from typing import Annotated
 
 from tools import KOREA_TIME, fail, ok
+from events import emit
 
 
 TimeText = Annotated[str, StringConstraints(pattern=r"^(?:[01][0-9]|2[0-3]):[0-5][0-9]$")]
@@ -171,6 +174,8 @@ reason에는 의도 분류의 간단한 근거를 한 문장으로 적는다."""
         )
         if response.status_code in (401, 403):
             return fail("INVALID_KEY", "LLM API 키와 호출 권한을 확인해 주세요.")
+        if response.status_code == 429:
+            return fail("LLM_RATE_LIMITED", "LLM API 호출 한도에 도달했습니다. 사용량이나 할당량을 확인해 주세요.")
         if response.status_code != 200:
             return fail("LLM_ERROR", "LLM 요청 분석에 실패했습니다. 모델과 구조화 출력 지원 여부를 확인해 주세요.")
         choice = response.json()["choices"][0]
@@ -180,6 +185,8 @@ reason에는 의도 분류의 간단한 근거를 한 문장으로 적는다."""
         _apply_explicit_time_constraints(message, analysis)
     except (requests.RequestException, ValidationError, ValueError, KeyError, IndexError, TypeError):
         return fail("LLM_ERROR", "LLM 요청 분석 응답을 처리하지 못했습니다.")
+    emit("llm_decision", decision="intent_classification", intent=analysis.intent,
+         reason=analysis.reason, analysis=analysis.model_dump(mode="json"))
     return ok(analysis)
 
 
@@ -194,7 +201,10 @@ if __name__ == "__main__":
     mode.add_argument("--respond", action="store_true", help="재계획 후 추천·판단 근거·보조 정보를 최종 응답으로 표시한다.")
     parser.add_argument("--max-replans", type=int, default=3, choices=range(0, 11))
     parser.add_argument("--session", help="대화 맥락을 저장할 세션 이름. 같은 이름으로 후속 요청한다.")
+    parser.add_argument("--events", action="store_true", help="전체 그래프 실행 이벤트를 stderr에 JSON으로 출력한다.")
     args = parser.parse_args()
+    if args.events and not (args.respond or args.replan):
+        parser.error("--events는 --respond 또는 --replan과 함께 사용합니다.")
     memory = None
     previous_context = None
     version = 0
@@ -205,10 +215,26 @@ if __name__ == "__main__":
         version, previous_context = memory.load(args.session)
     if args.respond or args.replan:
         from workflow import run_agent
+        from events import EventBus
+        from logging_agent import LoggingAgent
 
-        state = run_agent(args.message, previous_context=previous_context, max_replans=args.max_replans)
+        event_bus = EventBus()
+        logging_agent = LoggingAgent()
+        event_bus.subscribe(logging_agent)
+        if args.events:
+            event_bus.subscribe(lambda event: print(event.model_dump_json(), file=sys.stderr, flush=True))
+        state = run_agent(args.message, previous_context=previous_context, max_replans=args.max_replans,
+                          session_id=args.session, event_bus=event_bus)
+        if logging_agent.failed_count:
+            print("일부 실행 로그를 저장하지 못했습니다.", file=sys.stderr)
         analysis = state["analysis"].model_dump(mode="json") if "analysis" in state else None
         result = state["result"]
+        from anomaly import evaluate_run
+        try:
+            audit = evaluate_run(logging_agent.store, state["session_id"], state["run_id"])
+            state["audit"] = audit
+        except (OSError, sqlite3.Error):
+            print("실행 로그 감사 결과: 판정 불가", file=sys.stderr)
         if args.replan and result["ok"]:
             result = ok(state["planning"])
     else:
@@ -231,16 +257,10 @@ if __name__ == "__main__":
         else:
             result = ok(plan)
     if memory and result["ok"]:
-        from memory import MemoryConflictError, summarize_result
+        from memory import MemoryConflictError
 
-        if analysis["intent"] == "other" and previous_context:
-            analysis = previous_context["analysis"]
         try:
-            memory.save(args.session, version, {
-                "request": args.message,
-                "analysis": analysis,
-                "response_summary": summarize_result(result),
-            })
+            memory.save_turn(args.session, version, args.message, analysis, result, previous_context)
         except MemoryConflictError:
             result = fail("MEMORY_CONFLICT", "같은 세션이 다른 요청에서 갱신되었습니다. 다시 요청해 주세요.")
     print(json.dumps(result, ensure_ascii=False, indent=2))

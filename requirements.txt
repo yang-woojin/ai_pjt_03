@@ -4,3 +4,5 @@ python-dotenv==1.2.3
 langgraph==1.2.10
 langchain-core==1.6.0
 langsmith==0.10.17
+fastapi==0.141.1
+uvicorn[standard]==0.52.4

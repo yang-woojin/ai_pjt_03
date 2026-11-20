@@ -4,3 +4,5 @@
 __pycache__/
 .venv/
 session_memory.sqlite3*
+execution_logs.sqlite3*
+plans.sqlite3*

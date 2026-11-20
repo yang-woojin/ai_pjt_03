@@ -1,5 +1,124 @@
 # Agent 설계
 
+## F3020 규칙 기반 실행 감사와 선택적 원인 진단
+
+`anomaly.judge_events`는 LLM 없이 동일 Tool·동일 JSON 입력의 실제 재호출, 현재 계획에 없는 Tool/단계 호출, 실행에 기록된 재계획 상한 초과를 탐지한다. `tool_reused`는 실제 호출이 아니므로 중복에 포함하지 않는다. 상한 도달은 정상적인 종료이며 초과만 이상이다.
+
+이벤트 순번, 필수 단계, 단계 시작/종료, Tool 요청/응답 및 계획·상한 근거를 검사한다. 확인된 이상이 없더라도 근거가 부족하면 `indeterminate`(판정 불가)다. 확인된 이상과 누락 근거가 동시에 있으면 이상 판정을 유지하면서 `missing_evidence`를 함께 제공한다. 구형 로그의 상한 근거가 없으면 정상으로 추정하지 않는다.
+
+`evaluate_run`은 규칙 판정을 `execution_audits.verdict_json`에 먼저 커밋한다. 이상 실행만 별도 LLM 요청으로 책임 Agent와 수정 방향을 최대 3문장 진단하며 `diagnosis_json`에 분리 저장한다. 진단 실패는 `failed`로 남고 경고 수는 `findings`만 센다. 동일 실행 재조회는 저장한 판정을 반환해 진단 호출을 반복하지 않는다. 진행 중 실행은 저장·진단하지 않으며 종료 후 평가할 수 있다. 로그 세션 삭제는 감사 결과도 삭제하고 뒤늦은 진단이 삭제 결과를 되살리지 않는다.
+
+대화 서비스는 감사 결과를 메인 실행 상태의 `audit`와 대화 API 응답으로 제공한다. CLI도 실행 상태에 참조한다. 웹 응답의 ‘실행 감사’에서 판정, 경고 수, 근거 이벤트 및 별도 진단을 확인한다. F3021 이상의 자동 수정/재실행은 포함하지 않는다.
+
+## F3019 실행 과정과 상태 표시
+
+`ChatService.stream`은 별도 작업 스레드에서 기존 `send`를 실행하고, 이벤트 버스 구독자로 받은 원본 실행 이벤트를 SSE로 전송한다. 로깅 Agent와 같은 이벤트를 사용하며 저장 실패에도 실시간 전송을 계속한다. 완료 시 최종 응답, 실패 시 안전한 오류를 마지막 프레임으로 제공한다.
+
+화면은 순서대로 들어온 단계·Tool 이력을 표시하고 완료 상태와 소요 시간을 갱신한다. 재계획 회차, 캐시 재사용, 건너뛴 작업, 의도 판단과 이유를 구분한다. 정상 완료 기록은 접어서 보관하고, 실패가 있는 기록은 펼쳐 안내한다. API 키 누락·인증 실패는 설정·권한 안내로 표시한다.
+
+SSE 검증 6개와 브라우저 스트림 파서 검사, 기존 대화 API 검증 8개 및 화면 리소스 검사가 통과했다. 실제 브라우저에서 분석 진행 상태와 정상 추천 10편·Tool 12건을 확인했다. 재계획 1~3회, 재사용, 키 누락 표시와 나머지 단계 진행은 임시 저장소·모의 응답으로 확인했다. 상세 프로토콜은 `docs/api-spec.md`에 기술했다.
+
+## F3018 대화와 관람 계획 화면
+
+`frontend` 폴더의 HTML·CSS·JavaScript가 대화 API와 계획 관리 API를 호출한다. 루트 경로에서 새 대화·후속 요청·추천 확인·계획 저장·목록 조회·시각과 영화관 수정·삭제를 수행한다. 수정·삭제 후 서버 목록을 재조회하여 화면에 반영한다.
+
+처리 중에는 중복 전송을 막고 오류와 저장 결과를 안내한다. 겹침이 있어도 저장한 뒤 겹치는 계획의 제목·시각을 표시한다. 계산 시각의 근거와 실제 상영 시간 확인 안내도 제공한다.
+
+실제 브라우저에서 정상 추천 10편 표시를 확인했다. 모의 응답·임시 SQLite의 별도 환경에서는 저장·겹침 안내·수정·삭제·목록 갱신과 호출 한도 안내를 검증했다. 정적 리소스 테스트와 JavaScript 구문 검사도 통과했다.
+
+## F3017 FastAPI 서버 통합
+
+`chat_service.py`는 대화 요청을 LangGraph 실행에 연결한다. 요청마다 독립된 이벤트 버스와 로깅 Agent를 구성하고, 세션의 직전 조건과 응답 요약을 전달한다. 신규 세션 식별자와 이번 실행 식별자를 응답하며, 최종 응답·실행 순서·저장 경고를 Pydantic 모델로 제공한다.
+
+대화는 POST `/api/chat`, 계획 CRUD는 `/api/plans`, 로그 관리는 `/api/logs`로 분리했다. `MemoryStore.save_turn`을 CLI와 API에서 공유하여 후속 조건과 일반 대화의 기존 조건 유지 규칙을 일치시켰다. 같은 세션의 동시 저장 충돌은 409로 반환하고 로그는 실행 식별자로 구분한다.
+
+대화 API 검증 8개에서 대화 → 계획 저장 → 실행 로그 조회, 세션 후속 요청, 입력 검증, 맥락 동시 갱신 충돌, 로그·메모리 저장 실패, LLM 오류·호출 한도·설정 누락, 내부 예외의 안전한 응답을 확인했다. 검증은 실제 그래프·SQLite와 모의 LLM·Tool 응답으로 수행했다. 전체 요청·응답과 HTTP 오류 형식은 `docs/api-spec.md`에 기술했다.
+
+실제 로컬 서버의 POST `/api/chat` 검증은 LLM 제공자가 HTTP 429를 반환하여 HTTP 503 `LLM_RATE_LIMITED` 안내로 종료됐다. 응답의 세션·실행 식별자로 GET `/api/logs/{session_id}?run_id=...`를 호출해 HTTP 200과 실패 경로 이벤트 4건 저장을 확인했다. 이후 F3018 브라우저 검증에서는 실제 서비스의 정상 추천 10편 표시를 확인했다. 검증 세션은 `f3017-verification`이다.
+
+## F3016 계획 수정 및 삭제
+
+`MoviePlanStore.update`는 전체 계획 입력을 검증하고 기존 식별자·생성 일시를 유지한 채 핵심 값을 수정한다. 시간 겹침을 자기 자신을 제외해 재계산하고 겹침이 있어도 저장한다. `delete`는 지정 계획만 삭제한다. 두 작업은 쓰기 트랜잭션으로 직렬화한다.
+
+`app.py`는 PUT `/api/plans/{plan_id}`와 DELETE `/api/plans/{plan_id}`를 제공한다. 수정 후 목록·상세에는 변경된 값이 반환되고, 삭제 후 상세는 404가 된다. F3018 관리 화면은 API 호출 후 목록을 재조회하여 변경 결과를 반영한다.
+
+계획 API 검증 13개가 통과했다. 기존 저장·조회와 함께 핵심 값 수정, 식별자·생성 일시 보존, 겹침 재계산, 삭제 후 조회, 잘못된 입력·잠금 시 원본 보존, 동시 수정·삭제를 확인했다.
+
+## F3015 관람 계획 저장 및 조회
+
+`plans.py`의 `MoviePlanInput`이 사용자가 선택한 영화·날짜·시작 및 종료 시각·선택 영화관을 검증한다. 서버가 UUID와 UTC 생성 일시를 생성해 SQLite에 저장한다. 계획 저장은 사용자 확정 값을 처리하는 서버 기능으로 제공한다.
+
+겹침 조회와 삽입은 `BEGIN IMMEDIATE` 트랜잭션으로 묶어 동시 요청에서도 기존 계획을 일관되게 확인한다. 겹치는 계획이 있어도 저장한 뒤 응답에 함께 반환한다. 종료와 시작이 맞닿으면 겹침으로 판단하지 않는다. 종료 날짜를 명시하면 자정 이후 계획도 처리한다.
+
+`app.py`에서 POST `/api/plans`, GET `/api/plans`, GET `/api/plans/{plan_id}`를 제공한다. API 입력과 반환 형식은 `docs/api-spec.md`에 기술했다. 계획 API 검증 7개로 정상 저장·재조회·재시작 후 지속성·시간 겹침·잘못된 입력·동시 저장·저장 실패 시 부분 삽입 방지를 확인했다.
+
+## F3014 실행 로그 관리
+
+`app.py`가 `/api/logs`의 세션 목록 조회와 `/api/logs/{session_id}`의 상세 조회·삭제를 제공한다. Pydantic 응답 모델과 FastAPI OpenAPI 문서로 요청·응답 형식을 제공한다. API 상세는 `docs/api-spec.md`에 기록한다.
+
+`ExecutionLogStore.list_sessions`는 세션별 실행 수·이벤트 수·발생 시각을 반환한다. `read_events`는 실행별 순번을 유지한다. `delete_session`은 트랜잭션 안에서 대상 실행을 삭제 기록에 등록하고 원본 이벤트를 삭제한다. 같은 실행의 늦은 이벤트는 억제하고, 같은 세션의 새 실행은 허용한다. 로깅 Agent는 신규 저장·중복·삭제 실행 억제·실패를 각각 집계한다.
+
+API 검증 6개와 기존 로깅·이벤트 검증 13개가 통과했다. 목록 페이지 처리, 원본 보존, 실행 순번, 세션 격리, 삭제·후속 이벤트 억제·새 실행, PUT/PATCH 405, DB 잠금 503 및 복구를 확인했다. 검증은 임시 SQLite와 FastAPI TestClient에서 수행했다.
+
+## F3013 로깅 Agent와 원본 실행 로그 저장
+
+`logging_agent.py`의 `LoggingAgent`를 `EventBus`에 구독자로 등록한다. 각 이벤트를 받은 즉시 `ExecutionLogStore.append`로 SQLite에 저장한다. LLM 호출이나 요약 가공을 사용하지 않으며, 발행된 `ExecutionEvent` 전체를 JSON으로 보존한다. 세션·실행 식별자, 순번, 발생 시각, 유형, 단계는 조회용 열로 함께 저장한다.
+
+일반 CLI의 `--respond`와 `--replan` 실행은 로깅 Agent를 자동 연결한다. 기본 저장 파일은 프로젝트 루트의 `execution_logs.sqlite3`이며 Git에서 제외한다. `--events`는 같은 이벤트를 터미널에도 출력하는 옵션이다. 라이브러리에서는 원하는 저장소를 가진 `LoggingAgent`를 버스에 등록해 연결한다. 메인 그래프는 구독자의 구현이나 저장소를 참조하지 않는다.
+
+```python
+from events import EventBus
+from logging_agent import ExecutionLogStore, LoggingAgent
+from workflow import run_agent
+
+bus = EventBus()
+store = ExecutionLogStore()
+logger = LoggingAgent(store)
+unsubscribe = bus.subscribe(logger)
+state = run_agent("관람 계획 요청", session_id="demo", event_bus=bus)
+events = store.read_events("demo", state["run_id"])
+unsubscribe()
+```
+
+저장소는 이벤트마다 독립된 연결과 트랜잭션을 사용한다. 동일 이벤트 재전달은 중복 저장하지 않고, 동일 식별자의 다른 내용이나 동일 실행 순번 충돌은 오류로 처리하여 원본을 보존한다. `read_events(session_id, run_id)`로 특정 실행의 순번대로 읽을 수 있다. 실행 식별자를 생략하면 세션 내 이벤트를 발생 시각·실행·순번 기준으로 읽는다.
+
+저장 오류는 `LoggingAgent.failed_count`와 `EventBus.delivery_errors`에 기록되고 메인 Agent로 전달되지 않는다. CLI는 일부 로그 저장 실패 안내를 stderr에 출력한다. DB 오류 원문은 출력하지 않는다. 실패한 이벤트는 자동 저장된 것으로 간주하지 않으며, 재전달하면 다시 저장을 시도할 수 있다.
+
+```powershell
+python agent.py "토요일 오후 3시 이후 강남에서 오후 7시 전에 끝나는 영화 추천" --respond --session demo
+python verify_logging.py
+```
+
+실제 SQLite와 모의 LLM·Tool을 사용해 원본 일치·재시작 후 조회·세션 및 실행 분리·동시 저장·중복 처리·DB 잠금·저장 경로 오류 격리·기본 CLI 자동 저장을 검증했다. 저장 과정의 LLM 무호출도 확인했다. 로그 목록·상세·삭제의 사용자 API와 화면은 F3014 및 서비스 구성 단계에서 연결한다.
+
+## F3012 실행 이벤트 발행
+
+`events.py`의 `EventBus`는 이벤트 구독 함수를 등록하고, 메인 Agent는 `emit`으로 실행 사실을 발행한다. 발행 코드는 로깅 Agent를 참조하지 않는다. 구독자가 없거나 구독자 처리가 실패해도 Agent는 계속 동작한다. 구독자 예외는 버스의 `delivery_errors`로 집계하며, 구독자마다 별도 이벤트 복사본을 전달한다.
+
+이벤트 공통 필드는 `event_id`, `session_id`, `run_id`, `sequence`, `timestamp`(UTC), `type`, `stage`, `payload`다. 같은 세션의 연속 요청도 `run_id`로 구분한다. 순번은 실행마다 1부터 증가한다. 세션을 지정하지 않으면 새 식별자를 생성한다. ContextVar로 요청별 발행기와 현재 단계를 전달하며, 실행 종료 시 이전 컨텍스트로 복원한다.
+
+| 이벤트 | payload 주요 항목 |
+| --- | --- |
+| `stage_started` | 단계 진입 시 재계획 횟수 |
+| `stage_finished` | 성공·실패, 소요 시간, 단계에 따라 분석 조건·실행 계획·판단과 이유 |
+| `tool_requested` | 호출 식별자, 작업 식별자, Tool 이름, 입력 |
+| `tool_responded` | 동일 호출 식별자, 입력·공통 응답·소요 시간 |
+| `tool_reused` | 캐시 재사용 결과·입력·소요 시간. 실제 외부 호출 이벤트와 구분 |
+| `task_skipped` | 선행 작업 실패로 건너뛴 작업과 사유 |
+| `llm_decision` | 실제 LLM이 반환한 의도 분류와 짧은 이유, 검증된 분석 조건 |
+| `replan_requested` | 규칙 판단임을 나타내는 source, 이유, 현재·다음 재계획 횟수 |
+
+단계 예외는 종류만 기록하고 다시 전달한다. Tool 실행 예외는 공통 실패 응답으로 기록한다. API 요청의 인증 헤더와 키, 내부 예외 원문은 이벤트에 넣지 않는다. LLM 판단 이유는 구조화 응답의 `reason`이며, 분석 입력을 이미 제공한 실행에서는 LLM 판단 이벤트를 만들지 않는다.
+
+```powershell
+python agent.py "토요일 오후 3시 이후 강남에서 오후 7시 전에 끝나는 영화 추천" --respond --session demo --events
+python verify_events.py
+```
+
+`--events`는 최종 응답 JSON을 stdout으로, 이벤트 JSON 행을 stderr로 출력한다. 전체 그래프 명령 `--respond` 또는 `--replan`과 함께 사용한다. 라이브러리 호출은 `run_agent(..., session_id="demo", event_bus=bus)`에 구독자를 등록한 버스를 전달한다. 이벤트의 영구 저장과 로그 관리 API는 F3013 이후 범위다.
+
+검증에서 단계 순서·요청/응답 연결·소요 시간·LLM 판단과 이유·캐시 구분·구독자 부재 및 오류·세션 분리·CLI 출력 경로를 확인했다. 실제 KOBIS·카카오 검증은 미리 분석한 입력으로 단계 진입/종료 각각 5건과 Tool 요청/응답 각각 12건을 확인했다. 실제 LLM은 HTTP 429를 반환하여 정상 판단 이벤트는 모의 LLM 응답으로 검증했다. 실제 LLM 실패 경로의 단계 진입/종료 이벤트도 확인했다.
+
 ## LangGraph 메인 실행 흐름
 
 `workflow.py`는 LangGraph 1.2.10의 StateGraph를 컴파일해 분석(`analyze`) → 계획(`plan`) → 실행(`execute`) → 판단(`judge`) → 응답(`respond`)으로 실행한다. 미충족이고 재계획이 가능하면 `judge`에서 `plan`으로 돌아간다. 상태에는 분석 조건, 실행 계획, Tool 결과 캐시, 시도별 판단, 재계획 횟수, 노드 실행 순서를 전달한다. 분석 실패는 오류 응답으로 종료한다.

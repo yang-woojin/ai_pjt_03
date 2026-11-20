@@ -41,6 +41,14 @@ class MemoryStore:
                 (session_id, version + 1, payload),
             )
 
+    def save_turn(self, session_id: str, version: int, message: str, analysis: dict,
+                  result: dict, previous_context: dict | None = None) -> None:
+        if analysis["intent"] == "other" and previous_context:
+            analysis = previous_context["analysis"]
+        self.save(session_id, version, {
+            "request": message, "analysis": analysis, "response_summary": summarize_result(result),
+        })
+
 
 def summarize_result(result: dict) -> dict:
     data = result["data"]
